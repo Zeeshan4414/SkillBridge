@@ -8,7 +8,7 @@ type RequestHandler = (req: IncomingMessage, res: ServerResponse) => void;
 let cachedHandler: Promise<RequestHandler> | null = null;
 
 async function createNestApp() {
-  const nestApp = await NestFactory.create(AppModule);
+  const nestApp = await NestFactory.create(AppModule, { abortOnError: false });
   nestApp.enableCors({
     origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
     credentials: true,
@@ -34,7 +34,7 @@ export async function handler(req: IncomingMessage, res: ServerResponse) {
     return requestHandler(req, res);
   } catch (error) {
     cachedHandler = null;
-    console.error("Server cold start failed", error);
+    console.error("Server cold start failed", error instanceof Error ? error.message : error);
     if (!res.headersSent) {
       res.statusCode = 503;
       res.setHeader("Content-Type", "application/json");
