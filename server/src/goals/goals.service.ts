@@ -3,9 +3,9 @@ import { InjectModel } from "@nestjs/mongoose";
 import { Goal, GoalDocument } from "./schema/goals.schema";
 import { Model } from "mongoose";
 
-import { Project, ProjectDocument } from "src/projects/Schema/projects.schema";
-import { GroqService } from "src/openai/openai.service";
-// import { OpenaiService } from "src/openai/openai.service";
+import { Project, ProjectDocument } from "../projects/Schema/projects.schema";
+import { GroqService } from "../openai/openai.service";
+// import { OpenaiService } from "../openai/openai.service";
 
 
 

@@ -1,9 +1,9 @@
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-import { Goal } from 'src/goals/schema/goals.schema';
-import { Project, ProjectDocument } from 'src/projects/Schema/projects.schema';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Goal } from '../goals/schema/goals.schema';
+import { Project, ProjectDocument } from '../projects/Schema/projects.schema';
 
 @Controller('dashboard')
 @UseGuards(JwtAuthGuard)

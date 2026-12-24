@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { DashboardController } from './dashboard.controller';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Project, ProjectSchema } from 'src/projects/Schema/projects.schema';
-import { Goal, GoalSchema } from 'src/goals/schema/goals.schema';
+import { Project, ProjectSchema } from '../projects/Schema/projects.schema';
+import { Goal, GoalSchema } from '../goals/schema/goals.schema';
 
 @Module({
   imports: [

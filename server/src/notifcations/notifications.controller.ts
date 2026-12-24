@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Patch, Req, UseGuards } from '@nestjs/common';
 import { NotificationsService } from './notifications.service' // Import the NotificationsService to handle notification-related operations
-import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @UseGuards(JwtAuthGuard)
 @Controller('notifcations')

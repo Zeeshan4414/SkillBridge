@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { Project, ProjectDocument } from './Schema/projects.schema';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { NotificationsService } from 'src/notifcations/notifications.service';
+import { NotificationsService } from '../notifcations/notifications.service';
 
 @Injectable()
 export class ProjectsService {
