@@ -1,6 +1,7 @@
 import { NestFactory } from "@nestjs/core";
 import type { IncomingMessage, ServerResponse } from "http";
 import { AppModule } from "./app.module";
+import { HttpExceptionFilter } from './common/http-exception.filter';
 
 type RequestHandler = (req: IncomingMessage, res: ServerResponse) => void;
 
@@ -12,6 +13,7 @@ async function createNestApp() {
     origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
     credentials: true,
   });
+  nestApp.useGlobalFilters(new HttpExceptionFilter());
   return nestApp;
 }
 

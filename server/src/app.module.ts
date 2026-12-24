@@ -22,6 +22,8 @@ import { HealthController } from './health.controller';
     MongooseModule.forRootAsync({
       useFactory: (configService: ConfigService) => ({
         uri: configService.get<string>('MONGODB_URI'),
+        serverSelectionTimeoutMS: 5000,
+        retryAttempts: 1,
       }),
       inject: [ConfigService],
     }),
