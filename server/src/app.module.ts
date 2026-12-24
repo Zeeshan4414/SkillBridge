@@ -8,6 +8,7 @@ import { NotificationsModule } from './notifcations/notifications.module';
 import { GoalsModule } from './goals/goals.module';
 import { OpenaiModule } from './openai/openai.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { HealthController } from './health.controller';
 
 
 @Module({
@@ -33,7 +34,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     OpenaiModule,
     DashboardModule
   ],
-  controllers: [],
+  controllers: [HealthController],
   providers: [],
 })
 export class AppModule {}
