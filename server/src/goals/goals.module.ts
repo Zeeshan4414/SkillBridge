@@ -3,9 +3,9 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { Goal, GoalSchema } from "./schema/goals.schema";
 import { GoalsService } from "./goals.service";
 import { GoalsController } from "./goals.controller";
-import { OpenaiModule } from "src/openai/openai.module";
-import { ProjectsModule } from "src/projects/projects.module";
-import { ProjectSchema } from "src/projects/Schema/projects.schema";
+import { OpenaiModule } from "../openai/openai.module";
+import { ProjectsModule } from "../projects/projects.module";
+import { ProjectSchema } from "../projects/Schema/projects.schema";
 
 
 @Module({
