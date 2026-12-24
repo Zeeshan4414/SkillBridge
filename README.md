@@ -18,7 +18,7 @@ Status: skeleton README (Day 1). See [docs/ROADMAP.md](docs/ROADMAP.md) for the 
 
 ## Repository layout
 
-- `Client/` - React + Vite frontend (`src/api/axios.js` points at `http://localhost:3000/`)
+- `Client/` - React + Vite frontend (`src/api/axios.js` uses `VITE_API_URL`, falling back to `http://localhost:3000`)
 - `server/` - NestJS API (`src/`: auth, users, projects, goals, mentors, notifications, uploads, open-ai, common, config)
 - `docs/` - roadmap and project notes
 
@@ -33,17 +33,20 @@ Server:
     cp .env.example .env
     npm run start:dev
 
-Fill in real values in `server/.env`; never commit it. The API runs on `http://localhost:3000` (`PORT`, default 3000).
+Fill in real values in `server/.env`; never commit it. The API runs on `http://localhost:3000` (`PORT`, default 3000). Set `CLIENT_ORIGIN` to the client origin allowed by CORS (default `http://localhost:5173`); credentials are enabled.
 
 Client:
 
     cd Client
     npm install
+    cp .env.example .env
     npm run dev
+
+Set `VITE_API_URL` in `Client/.env` to the API base URL (default `http://localhost:3000`); never commit `.env`. The client runs on `http://localhost:5173`. Restart the dev server after changing env values.
 
 ## Environment variables
 
-See [`server/.env.example`](server/.env.example) for placeholders only (no secrets): `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `GROQ_API_KEY`, `OPENAI_API_KEY` (optional, commented path), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. Env files are covered by `.gitignore`.
+See [`server/.env.example`](server/.env.example) for placeholders only (no secrets): `PORT`, `CLIENT_ORIGIN` (default `http://localhost:5173`), `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `GROQ_API_KEY`, `OPENAI_API_KEY` (optional, commented path), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. See [`Client/.env.example`](Client/.env.example) for the client placeholder: `VITE_API_URL` (default `http://localhost:3000`). Env files are covered by `.gitignore`.
 
 ## Scripts
 
