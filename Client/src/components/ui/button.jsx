@@ -1,8 +1,8 @@
 import { AnimatePresence, motion as Motion } from "motion/react";
 
 // Arrow with separate shaft + head (Stripe-style): shaft stretches
-// and head glides on hover/focus; idle nudge loop (CSS) keeps motion
-// visible on touch devices where hover never fires.
+// and head glides on hover/focus. No idle loop — a CTA should not
+// wiggle forever.
 function AnimatedArrow() {
   return (
     <span aria-hidden="true" className="sb-arrow relative inline-flex h-[18px] w-[22px] items-center">
@@ -14,11 +14,10 @@ function AnimatedArrow() {
   );
 }
 
-// Premium primary button. One calm, attractive motion language:
-// gradient shifts on hover, button lifts with a deepening shadow,
-// arrow slides forward, a single shine sweeps across on hover only.
-// Press settles back down. No magnetic drift, ripple or looping
-// effects — those read as gimmicky on a full-width submit button.
+// Premium primary button, exactly two motions: hover lift (with
+// deepening shadow) and the arrow slide. Press settles back down.
+// No shine, gradient shift, magnetic drift, ripple or idle loops —
+// stacked effects read as gimmicky on a full-width submit button.
 export default function Button({
   children,
   loading = false,
@@ -32,25 +31,20 @@ export default function Button({
     <Motion.button
       whileHover={inactive ? undefined : { y: -2, scale: 1.01 }}
       whileTap={inactive ? undefined : { y: 0, scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 400, damping: 26 }}
+      transition={{ type: "spring", stiffness: 380, damping: 28 }}
       disabled={inactive}
       aria-busy={loading}
       className={`sb-btn-premium group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-700 via-brand-600 to-accent-600 px-6 py-3.5 text-[15px] font-semibold tracking-wide text-white shadow-[0_10px_30px_-10px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_18px_40px_-12px_rgba(124,58,237,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:saturate-50 ${className}`}
       {...props}
     >
-      {/* one shine sweep per hover, not a loop */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -translate-x-[160%] -skew-x-[18deg] bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[420%]"
-      />
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         {loading ? (
           <Motion.span
             key="loading"
             initial={{ opacity: 0, y: 8, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.9 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             className="relative inline-flex items-center gap-2.5"
           >
             <span
@@ -65,7 +59,7 @@ export default function Button({
             initial={{ opacity: 0, y: 8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             className="relative inline-flex items-center gap-2"
           >
             {children}
