@@ -42,7 +42,11 @@ export default function AuthLayout({
           {/* Decorative stage headline: the form <h1> is the page heading. */}
           <p className="max-w-xl text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
             <TextReveal text={headlineBefore} delay={0.02} />{" "}
-            <span className="bg-gradient-to-r from-brand-300 via-fuchsia-300 to-accent-400 bg-clip-text italic text-transparent">
+            {/* Solid accent, not bg-clip-text: Chromium/WebKit drop
+                gradient-text painting when the text sits in a
+                transformed child (TextReveal), which made the
+                accent word invisible in preview. */}
+            <span className="italic text-brand-300">
               <TextReveal text={headlineAccent} delay={0.12} />
             </span>
           </p>

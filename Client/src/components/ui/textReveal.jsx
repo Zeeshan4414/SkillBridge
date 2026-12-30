@@ -8,12 +8,12 @@ export default function TextReveal({ text, className = "", delay = 0 }) {
     <span className={className}>
       <span className="sr-only">{text}</span>
       {words.map((word, i) => (
-        <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+        <span key={i} aria-hidden="true" className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] pr-[0.08em] align-bottom">
           <Motion.span
-            className="inline-block will-change-transform"
-            initial={{ y: "110%", rotate: 4, filter: "blur(4px)" }}
-            animate={{ y: "0%", rotate: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.5, delay: delay + i * 0.05, ease: EASE_OUT }}
+            className="inline-block"
+            initial={{ y: "110%", rotate: 2 }}
+            animate={{ y: "0%", rotate: 0 }}
+            transition={{ duration: 0.42, delay: delay + i * 0.04, ease: EASE_OUT }}
           >
             {word}
             {i < words.length - 1 ? "\u00A0" : ""}
