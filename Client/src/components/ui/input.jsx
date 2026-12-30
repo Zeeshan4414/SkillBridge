@@ -12,35 +12,76 @@ import { AnimatePresence, motion as Motion, useAnimationControls, useReducedMoti
 function AnimatedEye({ state, pupilX, reduce }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const grad = `sb-eye-grad-${uid}`;
-  const lidY = state === "guarded" ? 5.2 : state === "resting" ? 1.6 : 0;
-  const pupilScale = state === "guarded" ? 0.45 : 1;
-  const spring = reduce ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 24 };
+  const clip = `sb-eye-clip-${uid}`;
+  const [blink, setBlink] = useState(false);
+
+  // Real-life blink: brief top-down close every few seconds while open.
+  useEffect(() => {
+    if (reduce || state === "guarded" || state === "success") return undefined;
+    let inner;
+    const outer = setInterval(() => {
+      setBlink(true);
+      inner = setTimeout(() => setBlink(false), 150);
+    }, 4200);
+    return () => { clearInterval(outer); clearTimeout(inner); };
+  }, [reduce, state]);
+
+  const closed = state === "guarded" || blink;
+  // Eyelid edge travels top-down like a real eye closing.
+  const lidD = closed
+    ? "M2.5 13 Q14 4.5 25.5 13 Q14 21.5 2.5 13 Z"
+    : state === "resting"
+      ? "M2.5 13 Q14 4.5 25.5 13 Q14 9.5 2.5 13 Z"
+      : "M2.5 13 Q14 4.5 25.5 13 Q14 6.2 2.5 13 Z";
+  const browY = state === "guarded" ? 1.5 : state === "open" || state === "success" ? -1.1 : 0;
+  const browRotate = state === "guarded" ? 3.5 : state === "success" ? -2.5 : 0;
+  const lashY = closed ? 5.6 : state === "resting" ? 1.8 : 0;
+  const lidTransition = reduce ? { duration: 0 } : { duration: blink ? 0.13 : 0.38, ease: [0.4, 0, 0.2, 1] };
+  const spring = reduce ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 22 };
+
   return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6 overflow-visible" aria-hidden="true">
+    <svg viewBox="0 0 28 24" fill="none" className="h-6 w-7 overflow-visible" aria-hidden="true">
       <defs>
-        <linearGradient id={grad} x1="2" y1="12" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+        <linearGradient id={grad} x1="8" y1="13" x2="20" y2="13" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#7c3aed" />
-          <stop offset="55%" stopColor="#d946ef" />
-          <stop offset="100%" stopColor="#06b6d4" />
+          <stop offset="100%" stopColor="#0891b2" />
         </linearGradient>
+        <clipPath id={clip}>
+          <path d="M2.5 13 Q14 4.5 25.5 13 Q14 21.5 2.5 13 Z" />
+        </clipPath>
       </defs>
-      {/* lower deck arc */}
-      <path d="M3 13.5S6.5 19 12 19s9-5.5 9-5.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" opacity="0.55" />
-      {/* node pupil / success check */}
-      {state === "success" ? (
-        <Motion.path d="M7.5 12.5l3 3 6-6.5" stroke={`url(#${grad})`} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
-          initial={reduce ? false : { pathLength: 0, scale: 0.6 }} animate={{ pathLength: 1, scale: 1 }}
-          transition={{ duration: 0.4, ease: "easeOut" }} style={{ transformOrigin: "12px 12px" }} />
-      ) : (
-        <Motion.g animate={{ x: state === "open" ? pupilX : 0, scale: pupilScale }} transition={spring} style={{ transformOrigin: "12px 12px" }}>
-          <circle cx="12" cy="12" r="4.6" fill="none" stroke={`url(#${grad})`} strokeWidth="1.4" opacity="0.75" className={reduce ? undefined : "sb-node-pulse"} style={{ transformBox: "fill-box", transformOrigin: "center" }} />
-          <circle cx="12" cy="12" r="3" fill={`url(#${grad})`} />
-          <circle cx="13" cy="11" r="0.9" fill="white" opacity="0.95" />
-        </Motion.g>
-      )}
-      {/* bridge-arc eyelid / visor */}
-      <Motion.path d="M2.5 12S6 5 12 5s9.5 7 9.5 7" stroke={`url(#${grad})`} strokeWidth="2.1" strokeLinecap="round"
-        animate={{ y: lidY }} transition={spring} />
+
+      {/* eyebrow: raises when open, lowers when guarded */}
+      <Motion.path d="M5 3.6 Q14 0.9 23 3.3" stroke="#475569" strokeWidth="2.2" strokeLinecap="round"
+        animate={{ y: browY, rotate: browRotate }} transition={spring}
+        style={{ transformOrigin: "14px 3px" }} />
+
+      {/* eye white + iris/pupil, clipped to the almond shape */}
+      <path d="M2.5 13 Q14 4.5 25.5 13 Q14 21.5 2.5 13 Z" fill="white" stroke="#64748b" strokeWidth="1.5" strokeLinejoin="round" />
+      <g clipPath={`url(#${clip})`}>
+        {state === "success" ? (
+          <Motion.path d="M9 13.2l3.2 3.2L19.5 9.5" stroke={`url(#${grad})`} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
+            initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }}
+            transition={{ duration: 0.4, ease: "easeOut" }} />
+        ) : (
+          <Motion.g animate={{ x: state === "open" ? pupilX : 0 }} transition={spring}>
+            <circle cx="14" cy="13" r="4.1" fill={`url(#${grad})`} />
+            <circle cx="14" cy="13" r="1.9" fill="#1e293b" />
+            <circle cx="15.1" cy="11.9" r="0.7" fill="white" />
+          </Motion.g>
+        )}
+        {/* eyelid: closes top-down over the eye, no glow */}
+        <Motion.path d={lidD} fill="#e2e8f0" stroke="#64748b" strokeWidth="1.3" strokeLinejoin="round"
+          animate={{ d: lidD }} transition={lidTransition} />
+      </g>
+
+      {/* subtle lashes riding the eyelid edge */}
+      <Motion.g stroke="#475569" strokeWidth="1.4" strokeLinecap="round"
+        animate={{ y: lashY, opacity: closed ? 0.9 : 0.65 }} transition={lidTransition}>
+        <path d="M7.5 8.2 L6.4 6.6" />
+        <path d="M14 6.4 L14 4.6" />
+        <path d="M20.5 8.2 L21.6 6.6" />
+      </Motion.g>
     </svg>
   );
 }
@@ -212,20 +253,12 @@ export default function Input({
                     style={{ width: DOT_SLOT }}
                   >
                     <Motion.span
-                      initial={reduce ? false : { scale: 0.4, y: -12, rotateX: -95, opacity: 0 }}
-                      animate={{ scale: 1, y: 0, rotateX: 0, opacity: 1 }}
-                      exit={reduce ? { opacity: 0 } : { scale: 0, y: 4, rotateX: 70, opacity: 0 }}
-                      transition={{ type: "spring", stiffness: 460, damping: 17, mass: 0.7 }}
-                      style={{ transformPerspective: 240 }}
-                      className={`sb-dot-3d relative block h-[9px] w-[9px] rounded-full ${success ? "sb-dot-success" : ""}`}
-                    >
-                      {/* node ring: character lands as a bridge node, ring settles */}
-                      {!reduce && (
-                        <Motion.span aria-hidden="true" className="absolute inset-0 rounded-full border border-fuchsia-400/70"
-                          initial={{ scale: 0.6, opacity: 0.9 }} animate={{ scale: 2.1, opacity: 0 }}
-                          transition={{ duration: 0.45, ease: "easeOut" }} />
-                      )}
-                    </Motion.span>
+                      initial={reduce ? false : { scale: 0.4, rotate: 0, opacity: 0 }}
+                      animate={{ scale: 1, rotate: 45, opacity: 1 }}
+                      exit={reduce ? { opacity: 0 } : { scale: 0.4, rotate: 0, opacity: 0 }}
+                      transition={{ type: "spring", stiffness: 520, damping: 28, mass: 0.6 }}
+                      className={`block h-[8px] w-[8px] rounded-[2px] ${success ? "bg-cyan-600" : "bg-gradient-to-br from-violet-600 to-cyan-600"}`}
+                    />
                   </Motion.span>
                 ))}
               </AnimatePresence>
