@@ -17,14 +17,47 @@ export function registerProgress({ name = "", email = "", password = "" } = {}, 
   return { done, total: 3, ratio: done / 3 };
 }
 
-// Point on the bridge arc (quadratic bezier) for a 0..1 ratio,
-// returned as percentages of the scene box.
+// Point on the bridge arc for a 0..1 ratio, in SVG viewBox
+// coordinates (arc path: M4 44 Q50 4 96 44). The ratio is an
+// arc-length fraction — the same parameter Motion's pathLength
+// uses — so the travelling node and the lit arc segment always
+// end at exactly the same place.
+const P0 = { x: 4, y: 44 };
+const P1 = { x: 50, y: 4 };
+const P2 = { x: 96, y: 44 };
+
+function bezier(t) {
+  return {
+    x: (1 - t) ** 2 * P0.x + 2 * (1 - t) * t * P1.x + t ** 2 * P2.x,
+    y: (1 - t) ** 2 * P0.y + 2 * (1 - t) * t * P1.y + t ** 2 * P2.y,
+  };
+}
+
+function arcLength(t) {
+  const steps = 64;
+  let length = 0;
+  let prev = bezier(0);
+  for (let i = 1; i <= steps; i += 1) {
+    const point = bezier((t * i) / steps);
+    length += Math.hypot(point.x - prev.x, point.y - prev.y);
+    prev = point;
+  }
+  return length;
+}
+
+const TOTAL_ARC = arcLength(1);
+
 export function bridgePoint(ratio) {
-  const t = Math.min(1, Math.max(0, ratio));
-  const p0 = { x: 4, y: 78 };
-  const p1 = { x: 50, y: 6 };
-  const p2 = { x: 96, y: 78 };
-  const x = (1 - t) ** 2 * p0.x + 2 * (1 - t) * t * p1.x + t ** 2 * p2.x;
-  const y = (1 - t) ** 2 * p0.y + 2 * (1 - t) * t * p1.y + t ** 2 * p2.y;
-  return { x, y };
+  const clamped = Math.min(1, Math.max(0, ratio));
+  if (clamped === 0) return { ...P0 };
+  if (clamped === 1) return { ...P2 };
+  const target = clamped * TOTAL_ARC;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 24; i += 1) {
+    const mid = (low + high) / 2;
+    if (arcLength(mid) < target) low = mid;
+    else high = mid;
+  }
+  return bezier((low + high) / 2);
 }

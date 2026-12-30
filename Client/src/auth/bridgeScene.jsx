@@ -18,7 +18,11 @@ export default function BridgeScene({ progress, farLabel = "Your next project", 
   const point = bridgePoint(progress.ratio);
 
   return (
-    <div className="relative mx-auto w-full max-w-xl" aria-hidden="true">
+    <div className="relative mx-auto w-full max-w-[280px] sm:max-w-xl">
+      <p className="sr-only" aria-live="polite">
+        Bridge progress: {progress.done} of {progress.total} steps complete
+      </p>
+      <div aria-hidden="true">
       {NODES.map((n) => (
         <span
           key={n.label}
@@ -42,7 +46,7 @@ export default function BridgeScene({ progress, farLabel = "Your next project", 
         {/* hangers */}
         {[18, 32, 50, 68, 82].map((x) => {
           const t = (x - 4) / 92;
-          const y = bridgePoint(t).y * 0.56;
+          const y = (1 - t) ** 2 * 44 + 2 * (1 - t) * t * 4 + t ** 2 * 44;
           return <line key={x} x1={x} y1={y} x2={x} y2="46" stroke="rgba(255,255,255,0.14)" strokeWidth="0.5" />;
         })}
         {/* base arc */}
@@ -61,23 +65,25 @@ export default function BridgeScene({ progress, farLabel = "Your next project", 
         />
         {/* end nodes */}
         <circle cx="4" cy="44" r="2.6" fill="#8b5cf6" stroke="#fff" strokeWidth="0.8" />
-        <Motion.circle
-          cx="96" cy="44" r="2.6" fill="#22d3ee" stroke="#fff" strokeWidth="0.8"
-          animate={reduce ? {} : { scale: [1, 1.25, 1] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-          style={{ transformOrigin: "96px 44px" }}
-        />
+        <circle cx="96" cy="44" r="2.6" fill="#22d3ee" stroke="#fff" strokeWidth="0.8" />
+        {/* travelling node: inside the SVG, in arc coordinates, so
+            it can never float off the bridge at any width */}
+        <Motion.g
+          initial={false}
+          animate={{ x: point.x, y: point.y }}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 16 }}
+        >
+          <circle
+            r="3.4"
+            fill="none"
+            stroke="#c4b5fd"
+            strokeWidth="0.8"
+            className="sb-node-pulse"
+            style={{ transformBox: "fill-box", transformOrigin: "center" }}
+          />
+          <circle r="2.7" fill="url(#sb-bridge-grad)" stroke="#fff" strokeWidth="0.9" />
+        </Motion.g>
       </svg>
-
-      {/* travelling node */}
-      <Motion.div
-        className="absolute z-20 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-gradient-to-br from-brand-400 to-accent-400 shadow-[0_0_18px_rgba(167,139,250,0.85)]"
-        initial={false}
-        animate={{ left: `${point.x}%`, top: `${point.y * 0.72}%` }}
-        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 16 }}
-      >
-        <span className="sb-node-pulse absolute inset-0 rounded-full border-2 border-brand-300/70" />
-      </Motion.div>
 
       <div className="mt-1 flex items-start justify-between text-xs font-semibold sm:text-sm">
         <span className="text-slate-300">You</span>
@@ -87,6 +93,7 @@ export default function BridgeScene({ progress, farLabel = "Your next project", 
             {progress.done} of {progress.total} steps
           </span>
         </span>
+      </div>
       </div>
     </div>
   );

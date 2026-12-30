@@ -21,4 +21,9 @@ test("bridge point travels end to end and clamps", () => {
   assert.ok(bridgePoint(0.5).y < bridgePoint(0).y);
   assert.deepEqual(bridgePoint(2), bridgePoint(1));
   assert.deepEqual(bridgePoint(-1), bridgePoint(0));
+  // SVG coordinates: ends sit on the deck, midpoint is the arc top.
+  assert.deepEqual(bridgePoint(0), { x: 4, y: 44 });
+  assert.deepEqual(bridgePoint(1), { x: 96, y: 44 });
+  assert.ok(Math.abs(bridgePoint(0.5).x - 50) < 0.01);
+  assert.ok(Math.abs(bridgePoint(0.5).y - 24) < 0.01);
 });
