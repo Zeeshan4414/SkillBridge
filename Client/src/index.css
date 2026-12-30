@@ -59,17 +59,12 @@ body {
 /* Idle float for glass cards: vertical bob + slight sway/tilt, never stops. */
 @keyframes sb-float {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  33% { transform: translate(6px, -18px) rotate(1.4deg); }
-  66% { transform: translate(-6px, -26px) rotate(-1.2deg); }
+  33% { transform: translate(3px, -9px) rotate(0.8deg); }
+  66% { transform: translate(-3px, -13px) rotate(-0.7deg); }
 }
 .sb-float { animation: sb-float 5s ease-in-out infinite; will-change: transform; }
 .sb-float-slow { animation-duration: 6.5s; animation-delay: -2.5s; }
 .sb-float-fast { animation-duration: 4.2s; animation-delay: -1.2s; }
-
-/* Rotating conic ring behind hero / auth artwork */
-@keyframes sb-spin-slow { to { transform: rotate(360deg); } }
-.sb-spin-slow { animation: sb-spin-slow 14s linear infinite; will-change: transform; }
-.sb-spin-rev { animation-direction: reverse; animation-duration: 20s; }
 
 /* Pulsing glow halo */
 @keyframes sb-pulse-glow {
@@ -95,13 +90,6 @@ body {
   animation: sb-gradient-pan 4s ease infinite;
 }
 
-/* Shimmer travelling across progress bars */
-@keyframes sb-shimmer {
-  0% { transform: translateX(-120%); }
-  100% { transform: translateX(320%); }
-}
-.sb-shimmer { animation: sb-shimmer 1.6s ease-in-out infinite; will-change: transform; }
-
 /* Premium button: gradient rests left, shifts right on hover.
    Shadow/filter transitions live here too so one declaration owns
    the whole hover feel (Tailwind transition-* would override). */
@@ -114,13 +102,6 @@ body {
   background-position: 100% 50%;
   filter: brightness(1.06);
 }
-
-/* Gentle bob for chips / badges; stagger via inline animation-delay */
-@keyframes sb-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-.sb-bob { animation: sb-bob 3.4s ease-in-out infinite; will-change: transform; }
 
 /* Expanding pulse ring (logo node, icon badges). For SVG circles add
    transform-box: fill-box; transform-origin: center; inline. */
@@ -151,111 +132,13 @@ body {
     linear-gradient(to bottom, rgb(124 58 237 / 0.07) 1px, transparent 1px);
 }
 
-/* Twinkling particles / sparkle dots; stagger via inline animation-delay */
-@keyframes sb-twinkle {
-  0%, 100% { transform: translateY(0) scale(0.6); opacity: 0.15; }
-  50% { transform: translateY(-16px) scale(1.25); opacity: 0.95; }
-}
-.sb-twinkle { animation: sb-twinkle 3s ease-in-out infinite; will-change: transform, opacity; }
-
 /* Mobile: keep loops alive but lighter — slower orbs, smaller bob. The
    brand panel is hidden below lg, so form-panel loops carry the motion. */
 @media (max-width: 1023px) {
   .sb-aurora-orb { animation-duration: 11s; }
   .sb-aurora-orb-slow { animation-duration: 15s; }
-  .sb-bob { animation-duration: 4s; }
   .sb-grid-drift { animation-duration: 4.5s; }
-  .sb-marquee-track { animation-duration: 30s; }
-  .sb-blob { animation-duration: 13s; }
 }
-
-/* ---- Trending animation types ------------------------------------------ */
-
-/* Border beam: a light segment travels around the element's border.
-   Uses @property so the conic angle can animate; browsers without it
-   simply show a static gradient border segment. */
-@property --sb-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-@keyframes sb-beam { to { --sb-angle: 360deg; } }
-.sb-border-beam { position: relative; }
-.sb-border-beam::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(from var(--sb-angle), transparent 0deg 250deg, #a78bfa 300deg, #e879f9 330deg, #22d3ee 352deg, transparent 360deg);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  animation: sb-beam 3.5s linear infinite;
-  pointer-events: none;
-}
-
-/* Spotlight glow that follows the cursor (JS sets --spot-x/--spot-y).
-   Fine pointers only; hidden on touch. */
-.sb-spotlight {
-  background: radial-gradient(440px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(167 139 250 / 0.22), transparent 65%);
-}
-.sb-spotlight-light {
-  background: radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(124 58 237 / 0.13), transparent 65%);
-}
-@media (hover: none), (pointer: coarse) {
-  .sb-spotlight, .sb-spotlight-light { display: none; }
-}
-
-/* Moving dot grid (oversized layer, one-cell seamless loop) */
-@keyframes sb-dot-drift {
-  from { transform: translate(0, 0); }
-  to { transform: translate(26px, 26px); }
-}
-.sb-dot-drift {
-  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1.3px, transparent 1.3px);
-  background-size: 26px 26px;
-  animation: sb-dot-drift 2.2s linear infinite;
-  will-change: transform;
-}
-
-/* Marquee strip: track holds the list twice, loops at -50% */
-@keyframes sb-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.sb-marquee-track {
-  animation: sb-marquee 22s linear infinite;
-  will-change: transform;
-}
-.sb-marquee:hover .sb-marquee-track { animation-play-state: paused; }
-.sb-marquee-mask {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-}
-
-/* Morphing blob shape (pair with a drifting parent for movement) */
-@keyframes sb-blob {
-  0%, 100% { border-radius: 58% 42% 55% 45% / 55% 48% 52% 45%; transform: rotate(0deg) scale(1); }
-  33% { border-radius: 45% 55% 48% 52% / 60% 42% 58% 40%; transform: rotate(40deg) scale(1.12); }
-  66% { border-radius: 52% 48% 60% 40% / 45% 58% 42% 55%; transform: rotate(-30deg) scale(0.94); }
-}
-.sb-blob { animation: sb-blob 9s ease-in-out infinite; will-change: transform, border-radius; }
-
-/* Click ripple (JS inserts a sized span at the click point) */
-@keyframes sb-ripple {
-  from { transform: translate(-50%, -50%) scale(0); opacity: 0.55; }
-  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-}
-.sb-ripple {
-  position: absolute;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.55);
-  pointer-events: none;
-  animation: sb-ripple 0.65s ease-out forwards;
-}
-.sb-ripple-brand { background: rgb(124 58 237 / 0.35); }
 
 /* Grain overlay for aurora panels */
 .sb-grain::after {
@@ -274,8 +157,8 @@ body {
    inherit the transparency. */
 .sb-masked-input { -webkit-text-fill-color: transparent; }
 .sb-masked-input::placeholder {
-  color: rgb(148 163 184);
-  -webkit-text-fill-color: rgb(148 163 184);
+  color: rgb(100 116 139);
+  -webkit-text-fill-color: rgb(100 116 139);
 }
 .sb-masked-input::selection { background: transparent; }
 .sb-masked-input:-webkit-autofill {
@@ -294,7 +177,7 @@ body {
   70% { transform: translateX(4px); }
   85% { transform: translateX(1px); }
 }
-.sb-arrow { animation: sb-arrow-nudge 2s ease-in-out infinite; will-change: transform; }
+.sb-arrow { animation: sb-arrow-nudge 4s ease-in-out infinite; will-change: transform; }
 .sb-arrow-shaft {
   transform-origin: 2px 12px;
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -304,37 +187,10 @@ body {
 .group:hover .sb-arrow-shaft, .group:focus-visible .sb-arrow-shaft { transform: scaleX(1.55); }
 .group:hover .sb-arrow-head, .group:focus-visible .sb-arrow-head { transform: translateX(6px); }
 
-/* 3D password dot: sphere shading (offset highlight, dark rim),
-   inset depth + soft drop shadow. Entrance flip/drop is in input.jsx. */
-.sb-dot-3d {
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0 18%, rgba(255,255,255,0) 42%),
-    radial-gradient(circle at 50% 55%, #a78bfa 0%, #7c3aed 55%, #4c1d95 100%);
-  box-shadow:
-    inset -1px -2px 3px rgba(30, 10, 70, 0.55),
-    inset 1px 1px 2px rgba(255, 255, 255, 0.45),
-    0 3px 5px -1px rgba(76, 29, 149, 0.55);
-  transform-style: preserve-3d;
-}
-
-/* Eye blink: eyelid group squashes briefly every ~4.5s. */
-@keyframes sb-eye-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.08); }
-}
-.sb-dot-success { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 18%, rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 55%, #67e8f9 0%, #06b6d4 55%, #155e75 100%); }
-.sb-eye-blink {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: sb-eye-blink 4.5s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sb-aurora-orb, .sb-float, .sb-spin-slow, .sb-pulse-glow, .sb-btn-gradient,
-  .sb-text-gradient, .sb-shimmer, .sb-bob, .sb-node-pulse,
-  .sb-grid-drift, .sb-twinkle, .sb-border-beam::after, .sb-dot-drift,
-  .sb-marquee-track, .sb-blob, .sb-ripple { animation: none; }
-  .sb-spotlight, .sb-spotlight-light { display: none; }
+  .sb-aurora-orb, .sb-float, .sb-pulse-glow, .sb-btn-gradient,
+  .sb-text-gradient, .sb-node-pulse, .sb-grid-drift, .sb-dot-drift,
+  .sb-arrow, .sb-caret { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
