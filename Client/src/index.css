@@ -159,7 +159,97 @@ body {
   .sb-aurora-orb-slow { animation-duration: 15s; }
   .sb-bob { animation-duration: 4s; }
   .sb-grid-drift { animation-duration: 4.5s; }
+  .sb-marquee-track { animation-duration: 30s; }
+  .sb-blob { animation-duration: 13s; }
 }
+
+/* ---- Trending animation types ------------------------------------------ */
+
+/* Border beam: a light segment travels around the element's border.
+   Uses @property so the conic angle can animate; browsers without it
+   simply show a static gradient border segment. */
+@property --sb-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes sb-beam { to { --sb-angle: 360deg; } }
+.sb-border-beam { position: relative; }
+.sb-border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--sb-angle), transparent 0deg 250deg, #a78bfa 300deg, #e879f9 330deg, #22d3ee 352deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: sb-beam 3.5s linear infinite;
+  pointer-events: none;
+}
+
+/* Spotlight glow that follows the cursor (JS sets --spot-x/--spot-y).
+   Fine pointers only; hidden on touch. */
+.sb-spotlight {
+  background: radial-gradient(440px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(167 139 250 / 0.22), transparent 65%);
+}
+.sb-spotlight-light {
+  background: radial-gradient(380px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(124 58 237 / 0.13), transparent 65%);
+}
+@media (hover: none), (pointer: coarse) {
+  .sb-spotlight, .sb-spotlight-light { display: none; }
+}
+
+/* Moving dot grid (oversized layer, one-cell seamless loop) */
+@keyframes sb-dot-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(26px, 26px); }
+}
+.sb-dot-drift {
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1.3px, transparent 1.3px);
+  background-size: 26px 26px;
+  animation: sb-dot-drift 2.2s linear infinite;
+  will-change: transform;
+}
+
+/* Marquee strip: track holds the list twice, loops at -50% */
+@keyframes sb-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sb-marquee-track {
+  animation: sb-marquee 22s linear infinite;
+  will-change: transform;
+}
+.sb-marquee:hover .sb-marquee-track { animation-play-state: paused; }
+.sb-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+/* Morphing blob shape (pair with a drifting parent for movement) */
+@keyframes sb-blob {
+  0%, 100% { border-radius: 58% 42% 55% 45% / 55% 48% 52% 45%; transform: rotate(0deg) scale(1); }
+  33% { border-radius: 45% 55% 48% 52% / 60% 42% 58% 40%; transform: rotate(40deg) scale(1.12); }
+  66% { border-radius: 52% 48% 60% 40% / 45% 58% 42% 55%; transform: rotate(-30deg) scale(0.94); }
+}
+.sb-blob { animation: sb-blob 9s ease-in-out infinite; will-change: transform, border-radius; }
+
+/* Click ripple (JS inserts a sized span at the click point) */
+@keyframes sb-ripple {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.55; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+.sb-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.55);
+  pointer-events: none;
+  animation: sb-ripple 0.65s ease-out forwards;
+}
+.sb-ripple-brand { background: rgb(124 58 237 / 0.35); }
 
 /* Grain overlay for aurora panels */
 .sb-grain::after {
@@ -174,7 +264,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sb-aurora-orb, .sb-float, .sb-spin-slow, .sb-pulse-glow, .sb-btn-gradient,
   .sb-text-gradient, .sb-shimmer, .sb-shine-loop, .sb-bob, .sb-node-pulse,
-  .sb-grid-drift, .sb-twinkle { animation: none; }
+  .sb-grid-drift, .sb-twinkle, .sb-border-beam::after, .sb-dot-drift,
+  .sb-marquee-track, .sb-blob, .sb-ripple { animation: none; }
+  .sb-spotlight, .sb-spotlight-light { display: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
