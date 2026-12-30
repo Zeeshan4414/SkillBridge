@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion as Motion } from "motion/react";
 import Register from "./auth/register";
 import Login from "./auth/login";
 import ProtectedRoute from "./components/protectedRoutes";
@@ -14,14 +14,14 @@ import { pageTransition } from "./lib/motion";
 
 function Page({ children }) {
   return (
-    <motion.div
+    <Motion.div
       variants={pageTransition}
       initial="initial"
       animate="animate"
       exit="exit"
     >
       {children}
-    </motion.div>
+    </Motion.div>
   );
 }
 

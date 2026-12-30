@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion as Motion } from "motion/react";
 import { useLoader } from "../context/loaderContext";
 import Logo from "./logo";
 
@@ -10,7 +10,7 @@ export default function GlobalLoader() {
   return (
     <AnimatePresence>
       {isLoading && (
-        <motion.div
+        <Motion.div
           role="status"
           aria-label="Loading SkillBridge"
           initial={{ opacity: 0 }}
@@ -22,7 +22,7 @@ export default function GlobalLoader() {
             <div className="sb-aurora-orb absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-violet-600/35 blur-3xl" />
             <div className="sb-aurora-orb sb-aurora-orb-slow absolute right-1/4 bottom-1/4 h-72 w-72 rounded-full bg-cyan-500/25 blur-3xl" />
           </div>
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, y: 24, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -33,14 +33,14 @@ export default function GlobalLoader() {
               Skill<span className="text-violet-400">Bridge</span>
             </p>
             <div className="mt-6 h-1 w-44 overflow-hidden rounded-full bg-white/10">
-              <motion.div
+              <Motion.div
                 className="h-full w-1/2 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400"
                 animate={{ x: ["-100%", "220%"] }}
                 transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
               />
             </div>
-          </motion.div>
-        </motion.div>
+          </Motion.div>
+        </Motion.div>
       )}
     </AnimatePresence>
   );

@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion as Motion } from "motion/react";
 
 // Bridge-arc mark: two pillars joined by an arc, drawn on mount when animated.
 export default function Logo({ size = 40, animated = false, withWordmark = false }) {
@@ -21,7 +21,7 @@ export default function Logo({ size = 40, animated = false, withWordmark = false
         <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#sb-grad)" />
         {/* arc */}
         {animated ? (
-          <motion.path
+          <Motion.path
             d="M12 32 Q24 14 36 32"
             stroke="#fff"
             strokeWidth="3.5"
