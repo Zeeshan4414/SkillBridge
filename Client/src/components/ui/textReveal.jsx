@@ -1,5 +1,5 @@
 import { motion as Motion } from "motion/react";
-import { EASE_OUT } from "../../lib/motion";
+import { DURATION, EASE_OUT } from "../../lib/motion";
 
 // Headline words rise out of overflow-hidden masks, staggered.
 export default function TextReveal({ text, className = "", delay = 0 }) {
@@ -13,7 +13,7 @@ export default function TextReveal({ text, className = "", delay = 0 }) {
             className="inline-block"
             initial={{ y: "110%", rotate: 2 }}
             animate={{ y: "0%", rotate: 0 }}
-            transition={{ duration: 0.42, delay: delay + i * 0.04, ease: EASE_OUT }}
+            transition={{ duration: DURATION.entrance, delay: delay + i * 0.04, ease: EASE_OUT }}
           >
             {word}
             {i < words.length - 1 ? "\u00A0" : ""}

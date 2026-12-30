@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { motion as Motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { bridgePoint } from "./bridge-progress";
+import { DURATION, EASE_OUT, SPRING_SOFT } from "../lib/motion";
 
 // The one hero object: a bridge arc from "You" to the far node.
 // Segments light up with real form progress; milestone ticks on the
@@ -10,7 +11,7 @@ import { bridgePoint } from "./bridge-progress";
 export default function BridgeScene({ progress, farLabel = "Your next project", success = false }) {
   const reduce = useReducedMotion();
   const ratio = useMotionValue(0.02);
-  const spring = useSpring(ratio, { stiffness: 90, damping: 20 });
+  const spring = useSpring(ratio, SPRING_SOFT);
   const nodeX = useTransform(spring, (v) => bridgePoint(v).x);
   const nodeY = useTransform(spring, (v) => bridgePoint(v).y);
 
@@ -53,7 +54,7 @@ export default function BridgeScene({ progress, farLabel = "Your next project", 
                 strokeWidth="0.5"
                 initial={false}
                 animate={{ stroke: lit ? "rgba(196,181,253,0.55)" : "rgba(255,255,255,0.14)" }}
-                transition={{ duration: reduce ? 0 : 0.28 }}
+                transition={{ duration: reduce ? 0 : DURATION.standard }}
               />
             );
           })}
@@ -90,7 +91,7 @@ export default function BridgeScene({ progress, farLabel = "Your next project", 
                   scale: reached ? [1, 1.7, 1] : 1,
                   fill: reached ? "#22d3ee" : "rgba(255,255,255,0.35)",
                 }}
-                transition={{ duration: reduce ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: reduce ? 0 : DURATION.entrance, ease: EASE_OUT }}
                 style={{ transformBox: "fill-box", transformOrigin: "center" }}
               />
             );

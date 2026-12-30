@@ -55,6 +55,7 @@ const Register = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitCount, setSubmitCount] = useState(0);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const redirectTimer = useRef(null);
@@ -79,6 +80,7 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitCount((n) => n + 1);
     const errors = validate();
     if (Object.keys(errors).length > 0) {
       e.currentTarget.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
@@ -129,7 +131,7 @@ const Register = () => {
               initial={{ opacity: 0, height: 0, y: -6 }}
               animate={{ opacity: 1, height: "auto", y: 0 }}
               exit={{ opacity: 0, height: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.28 }}
               className="overflow-hidden"
             >
               <p className="flex items-start gap-2.5 rounded-field border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -154,8 +156,8 @@ const Register = () => {
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setAccountType(value)}
-                  whileHover={{ scale: 1.04, y: -4 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.01, y: -2 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={SPRING}
                   className={`relative rounded-card border-2 p-4 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 ${
                     selected
@@ -192,6 +194,7 @@ const Register = () => {
             value={form.name}
             onChange={handleChange}
             error={fieldErrors.name}
+            errorKey={submitCount}
           />
         </div>
 
@@ -206,6 +209,7 @@ const Register = () => {
             value={form.email}
             onChange={handleChange}
             error={fieldErrors.email}
+            errorKey={submitCount}
           />
         </div>
 
@@ -221,6 +225,7 @@ const Register = () => {
             value={form.password}
             onChange={handleChange}
             error={fieldErrors.password}
+            errorKey={submitCount}
           />
           <AnimatePresence initial={false}>
             {form.password && (
@@ -228,20 +233,22 @@ const Register = () => {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.25 }}
+                transition={{ duration: 0.28 }}
                 className="overflow-hidden"
               >
                 <div className="flex items-center gap-3 pt-2.5" aria-live="polite">
                   <div className="flex flex-1 gap-1.5" aria-hidden="true">
                     {[0, 1, 2, 3].map((i) => (
-                      <Motion.span
-                        key={i}
-                        animate={{ scaleX: i < strength ? 1 : 0.35, opacity: i < strength ? 1 : 0.35 }}
-                        transition={{ duration: 0.3, delay: i * 0.05 }}
-                        className={`h-1.5 flex-1 origin-left rounded-full ${
-                          strength <= 1 ? "bg-red-400" : strength === 2 ? "bg-amber-400" : "bg-emerald-500"
-                        }`}
-                      />
+                      <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
+                        <Motion.span
+                          initial={false}
+                          animate={{ scaleX: i < strength ? 1 : 0, opacity: i < strength ? 1 : 0 }}
+                          transition={{ duration: 0.28 }}
+                          className={`block h-full origin-left rounded-full ${
+                            strength <= 1 ? "bg-red-400" : strength === 2 ? "bg-amber-400" : "bg-emerald-500"
+                          }`}
+                        />
+                      </span>
                     ))}
                   </div>
                   <span className="text-xs font-medium text-slate-500">{STRENGTH_LABELS[strength]}</span>

@@ -16,8 +16,8 @@ export default function Checkbox({ label, checked, onChange, name }) {
       <Motion.span
         aria-hidden="true"
         initial={false}
-        animate={{ scale: checked ? [1, 1.18, 1] : [1, 0.88, 1] }}
-        transition={{ duration: 0.32, ease: "easeOut" }}
+        animate={{ scale: checked ? [1, 1.1, 1] : [1, 0.92, 1] }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
         className={`relative flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md border-2 bg-white transition-[border-color,box-shadow] duration-200 group-hover:border-brand-400 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-500/35 ${
           checked
             ? "border-brand-600 shadow-[0_6px_16px_-6px_rgba(124,58,237,0.8)]"
@@ -27,7 +27,7 @@ export default function Checkbox({ label, checked, onChange, name }) {
         <Motion.span
           initial={false}
           animate={{ opacity: checked ? 1 : 0, scale: checked ? 1 : 0.4 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
           className="absolute inset-0 bg-brand-600"
         />
         <svg viewBox="0 0 12 12" className="relative h-3 w-3" fill="none">

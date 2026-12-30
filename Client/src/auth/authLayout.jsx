@@ -5,7 +5,7 @@ import Logo from "../components/logo";
 import TextReveal from "../components/ui/textReveal";
 import BridgeScene from "./bridgeScene";
 import { AuthStageContext } from "./auth-stage";
-import { EASE_OUT, fadeUp } from "../lib/motion";
+import { DURATION, EASE_OUT, SPRING_SOFT, fadeUp } from "../lib/motion";
 
 // "Cross the Bridge" auth shell: one hero object (the bridge), huge
 // type with one accent word, calm form sheet overlapping the seam.
@@ -59,7 +59,7 @@ export default function AuthLayout() {
           <Motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.42, ease: EASE_OUT }}
+            transition={{ duration: DURATION.entrance, ease: EASE_OUT }}
             className="relative z-10"
           >
             <Logo size={44} animated withWordmark onDark pulse={false} />
@@ -92,7 +92,7 @@ export default function AuthLayout() {
             <Motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15, type: "spring", stiffness: 140, damping: 20 }}
+              transition={{ delay: 0.15, ...SPRING_SOFT }}
               className="mt-3 sm:mt-6 lg:mt-10"
             >
               <BridgeScene progress={stage.progress} farLabel={stage.farLabel} success={stage.success} />
@@ -109,7 +109,7 @@ export default function AuthLayout() {
           <Motion.div
             initial={{ opacity: 0, x: direction * 16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.42, ease: EASE_OUT }}
+            transition={{ duration: DURATION.entrance, ease: EASE_OUT }}
             className="w-full max-w-md overflow-hidden rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_32px_80px_-24px_rgba(11,16,38,0.35)] sm:p-8 lg:-ml-24"
           >
             <AnimatePresence mode="wait" initial={false}>
@@ -118,7 +118,7 @@ export default function AuthLayout() {
                 initial={{ opacity: 0, x: direction * 16 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: direction * -16 }}
-                transition={{ duration: 0.28, ease: EASE_OUT }}
+                transition={{ duration: DURATION.standard, ease: EASE_OUT }}
               >
                 {outlet}
               </Motion.div>

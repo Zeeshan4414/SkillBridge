@@ -16,6 +16,7 @@ const Login = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitCount, setSubmitCount] = useState(0);
   const [success, setSuccess] = useState(false);
   // UI only for now — token storage is unchanged either way.
   // Stored on this device only; token storage is unchanged either way.
@@ -40,6 +41,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitCount((n) => n + 1);
     const errors = validate();
     if (Object.keys(errors).length > 0) {
       e.currentTarget.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
@@ -91,7 +93,7 @@ const Login = () => {
               initial={{ opacity: 0, height: 0, y: -6 }}
               animate={{ opacity: 1, height: "auto", y: 0 }}
               exit={{ opacity: 0, height: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.28 }}
               className="overflow-hidden"
             >
               <p className="flex items-start gap-2.5 rounded-field border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -113,6 +115,7 @@ const Login = () => {
             value={form.email}
             onChange={handleChange}
             error={fieldErrors.email}
+            errorKey={submitCount}
           />
         </div>
 
@@ -128,6 +131,7 @@ const Login = () => {
             value={form.password}
             onChange={handleChange}
             error={fieldErrors.password}
+            errorKey={submitCount}
           />
         </div>
 

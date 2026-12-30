@@ -112,6 +112,7 @@ export default function Input({
   onKeyUp,
   onClick,
   success = false,
+  errorKey = 0,
   ...props
 }) {
   const id = useId();
@@ -134,9 +135,9 @@ export default function Input({
 
   useEffect(() => {
     if (error && !reduce) {
-      shake.start({ x: [0, -6, 6, -4, 4, 0], transition: { duration: 0.35 } });
+      shake.start({ x: [0, -6, 6, -4, 4, 0], transition: { duration: 0.28 } });
     }
-  }, [error, shake, reduce]);
+  }, [error, errorKey, shake, reduce]);
 
   // Measure the overlay so long passwords can scroll horizontally,
   // keeping the caret in view (like a native input does).
@@ -228,7 +229,7 @@ export default function Input({
             aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.18 }}
             className={`pointer-events-none absolute top-0 z-[5] flex h-full items-center overflow-hidden ${
               Icon ? "left-11" : "left-4"
             } right-14`}
@@ -297,7 +298,7 @@ export default function Input({
             initial={{ opacity: 0, height: 0, y: -4 }}
             animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={{ opacity: 0, height: 0, y: -4 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.28 }}
             className="overflow-hidden text-sm text-red-600"
           >
             <span className="block pt-1.5">{error}</span>

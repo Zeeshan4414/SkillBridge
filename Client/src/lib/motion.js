@@ -1,9 +1,15 @@
-// Shared motion tokens — visible amplitude, short durations.
-// Auth is a daily utility page: entrances settle within ~600ms,
-// micro-interactions stay 100-200ms. Transform/opacity only.
+// Shared motion tokens — one language across auth.
+// Durations: micro 0.18s, standard 0.28s, entrance 0.42s.
+// Springs: soft (layout/bridge travel), snappy (controls).
+// Transform/opacity only; entrances settle within ~600ms.
 export const EASE_OUT = [0.22, 1, 0.36, 1];
 
-export const SPRING = { type: "spring", stiffness: 340, damping: 30 };
+export const DURATION = { micro: 0.18, standard: 0.28, entrance: 0.42 };
+
+export const SPRING_SOFT = { type: "spring", stiffness: 140, damping: 20 };
+export const SPRING_SNAPPY = { type: "spring", stiffness: 380, damping: 28 };
+// Back-compat alias for control springs.
+export const SPRING = SPRING_SNAPPY;
 
 // No blur, travel <=16px: nested filter layers were the expensive
 // part of the old entrance and read as mush, not choreography.
@@ -12,7 +18,7 @@ export const fadeUp = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.42, ease: EASE_OUT },
+    transition: { duration: DURATION.entrance, ease: EASE_OUT },
   },
 };
 
@@ -26,11 +32,11 @@ export const pageTransition = {
   animate: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.28, ease: EASE_OUT },
+    transition: { duration: DURATION.standard, ease: EASE_OUT },
   },
   exit: {
     opacity: 0,
     y: -8,
-    transition: { duration: 0.18, ease: "easeIn" },
+    transition: { duration: DURATION.micro, ease: "easeIn" },
   },
 };
