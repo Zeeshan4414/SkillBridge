@@ -1,5 +1,18 @@
 import { AnimatePresence, motion as Motion } from "motion/react";
-import { ArrowRightIcon } from "@heroicons/react/24/outline";
+
+// Arrow with separate shaft + head (Stripe-style): shaft stretches
+// and head glides on hover/focus; idle nudge loop (CSS) keeps motion
+// visible on touch devices where hover never fires.
+function AnimatedArrow() {
+  return (
+    <span aria-hidden="true" className="sb-arrow relative inline-flex h-[18px] w-[22px] items-center">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[22px] overflow-visible">
+        <path className="sb-arrow-shaft" d="M3 12h13" />
+        <path className="sb-arrow-head" d="m12 5 7 7-7 7" />
+      </svg>
+    </span>
+  );
+}
 
 // Premium primary button. One calm, attractive motion language:
 // gradient shifts on hover, button lifts with a deepening shadow,
@@ -56,12 +69,7 @@ export default function Button({
             className="relative inline-flex items-center gap-2"
           >
             {children}
-            {showArrow && (
-              <ArrowRightIcon
-                aria-hidden="true"
-                className="h-[18px] w-[18px] stroke-2 transition-transform duration-300 ease-out group-hover:translate-x-1"
-              />
-            )}
+            {showArrow && <AnimatedArrow />}
           </Motion.span>
         )}
       </AnimatePresence>
