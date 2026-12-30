@@ -85,7 +85,18 @@ export default function Logo({
           />
         )}
 
-        {/* bridge node at the deck centre */}
+        {/* bridge node at the deck centre; halo ring pulses forever
+            (CSS loop, stops under prefers-reduced-motion) */}
+        <circle
+          cx="32"
+          cy="32.5"
+          r="5.2"
+          fill="none"
+          stroke="#e879f9"
+          strokeWidth="1.6"
+          className="sb-node-pulse"
+          style={{ transformBox: "fill-box", transformOrigin: "center" }}
+        />
         {animated ? (
           <Motion.g
             initial={{ scale: 0, opacity: 0 }}
@@ -111,7 +122,7 @@ export default function Logo({
           }`}
         >
           Skill
-          <span className="bg-gradient-to-r from-brand-500 via-fuchsia-500 to-accent-500 bg-clip-text text-transparent">
+          <span className="sb-text-gradient bg-gradient-to-r from-brand-500 via-fuchsia-500 to-accent-500 bg-clip-text text-transparent">
             Bridge
           </span>
         </span>

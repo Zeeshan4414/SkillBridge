@@ -42,7 +42,8 @@ export default function Button({
       className={`sb-btn-gradient group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-600 via-fuchsia-500 to-accent-500 px-6 py-4 text-base font-bold text-white shadow-[0_16px_44px_-10px_rgba(124,58,237,0.75)] transition-[filter,box-shadow] duration-200 hover:brightness-115 hover:shadow-[0_22px_54px_-10px_rgba(217,70,239,0.7)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       {...props}
     >
-      <span className="pointer-events-none absolute inset-0 -translate-x-[130%] skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[130%]" />
+      {/* shine sweeps by itself on a loop (pause built into keyframes) */}
+      <span aria-hidden="true" className="sb-shine-loop pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent" />
       {loading && (
         <span
           aria-hidden="true"
