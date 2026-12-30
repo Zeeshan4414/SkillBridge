@@ -5,6 +5,7 @@ import { EnvelopeIcon, ExclamationCircleIcon, LockClosedIcon } from "@heroicons/
 import axios from "../api/axios";
 import AuthLayout, { AuthFooterLink } from "./authLayout";
 import Button from "../components/ui/button";
+import Checkbox from "../components/ui/checkbox";
 import Input from "../components/ui/input";
 import { fadeUp, staggerContainer } from "../lib/motion";
 
@@ -15,6 +16,8 @@ const Login = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // UI only for now — token storage is unchanged either way.
+  const [remember, setRemember] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -114,16 +117,10 @@ const Login = () => {
           />
         </Motion.div>
 
-        <Motion.div variants={fadeUp} className="flex items-center justify-between text-sm">
-          <label className="flex cursor-pointer items-center gap-2 text-slate-600">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border-slate-300 accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
-            />
-            Remember me
-          </label>
+        <Motion.div variants={fadeUp} className="flex items-center justify-between gap-4">
+          <Checkbox label="Remember me" name="remember" checked={remember} onChange={setRemember} />
           {/* No forgot-password API on the server yet — placeholder, not wired. */}
-          <span className="cursor-not-allowed font-medium text-slate-400" title="Password reset is coming soon">
+          <span className="shrink-0 cursor-not-allowed text-sm font-medium text-slate-500" title="Password reset is coming soon">
             Forgot password?
           </span>
         </Motion.div>
