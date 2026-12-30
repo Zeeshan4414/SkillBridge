@@ -47,13 +47,12 @@ body {
 /* Aurora ambient background: large px travel + opacity breathing so the
    drift is clearly visible even through the heavy blur. */
 @keyframes sb-drift {
-  0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 0.85; }
-  33% { transform: translate(110px, -80px) scale(1.3) rotate(10deg); opacity: 1; }
-  66% { transform: translate(-80px, 70px) scale(0.92) rotate(-8deg); opacity: 0.7; }
-  100% { transform: translate(60px, 100px) scale(1.22) rotate(6deg); opacity: 0.95; }
+  0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+  50% { transform: translate(48px, -36px) scale(1.14); opacity: 1; }
+  100% { transform: translate(-36px, 40px) scale(0.96); opacity: 0.72; }
 }
-.sb-aurora-orb { animation: sb-drift 8s ease-in-out infinite alternate; will-change: transform, opacity; }
-.sb-aurora-orb-slow { animation-duration: 11s; animation-delay: -5s; }
+.sb-aurora-orb { animation: sb-drift 12s ease-in-out infinite alternate; will-change: transform, opacity; }
+.sb-aurora-orb-slow { animation-duration: 16s; animation-delay: -5s; }
 .sb-aurora-orb-rev { animation-direction: alternate-reverse; animation-delay: -3s; }
 
 /* Idle float for glass cards: vertical bob + slight sway/tilt, never stops. */
@@ -128,8 +127,8 @@ body {
 /* Mobile: keep loops alive but lighter — slower orbs, smaller bob. The
    brand panel is hidden below lg, so form-panel loops carry the motion. */
 @media (max-width: 1023px) {
-  .sb-aurora-orb { animation-duration: 11s; }
-  .sb-aurora-orb-slow { animation-duration: 15s; }
+  .sb-aurora-orb { animation-duration: 15s; }
+  .sb-aurora-orb-slow { animation-duration: 19s; }
   .sb-grid-drift { animation-duration: 4.5s; }
 }
 
@@ -173,8 +172,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .sb-aurora-orb, .sb-float, .sb-pulse-glow, .sb-btn-gradient,
-  .sb-text-gradient, .sb-node-pulse, .sb-grid-drift, .sb-dot-drift,
-  .sb-arrow, .sb-caret { animation: none; }
+  .sb-text-gradient, .sb-node-pulse, .sb-grid-drift,
+  .sb-caret { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

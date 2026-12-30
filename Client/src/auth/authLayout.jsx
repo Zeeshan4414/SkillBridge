@@ -50,8 +50,11 @@ export default function AuthLayout() {
       <div className="grid min-h-dvh bg-[#f7f8fc] lg:grid-cols-[55fr_45fr]">
         {/* Stage — persistent across login/register */}
         <section className="sb-grain relative overflow-hidden bg-ink-900 px-5 pb-12 pt-4 sm:px-10 sm:pb-16 sm:pt-6 lg:flex lg:flex-col lg:justify-between lg:p-12 lg:pb-12">
-          <div aria-hidden="true" className="sb-aurora-orb absolute left-1/2 top-[38%] h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-brand-600/45 blur-[110px]" />
-          <div aria-hidden="true" className="sb-dot-drift absolute -inset-8 opacity-40" />
+          {/* One ambient rhythm on auth (slow aurora) + bridge node
+              pulse. Centred with left calc: the drift keyframe owns
+              transform, so a Tailwind -translate-x-1/2 would be
+              overridden and the orb would sit off-centre. */}
+          <div aria-hidden="true" className="sb-aurora-orb absolute left-[calc(50%-160px)] top-[38%] h-[320px] w-[320px] rounded-full bg-brand-600/45 blur-[80px]" />
 
           <Motion.div
             initial={{ opacity: 0, y: -8 }}
@@ -59,7 +62,7 @@ export default function AuthLayout() {
             transition={{ duration: 0.42, ease: EASE_OUT }}
             className="relative z-10"
           >
-            <Logo size={44} animated withWordmark onDark />
+            <Logo size={44} animated withWordmark onDark pulse={false} />
           </Motion.div>
 
           <div className="relative z-10 mt-4 sm:mt-8 lg:mt-0">

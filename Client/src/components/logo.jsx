@@ -14,6 +14,7 @@ export default function Logo({
   animated = false,
   withWordmark = false,
   onDark = false,
+  pulse = true,
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const tileId = `sb-tile-${uid}`;
@@ -85,8 +86,10 @@ export default function Logo({
           />
         )}
 
-        {/* bridge node at the deck centre; halo ring pulses forever
-            (CSS loop, stops under prefers-reduced-motion) */}
+        {/* bridge node at the deck centre; halo ring pulses where
+            the logo is the hero (loader/404), off on auth so the
+            page keeps only two ambient rhythms */}
+        {pulse && (
         <circle
           cx="32"
           cy="32.5"
@@ -97,6 +100,7 @@ export default function Logo({
           className="sb-node-pulse"
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
         />
+        )}
         {animated ? (
           <Motion.g
             initial={{ scale: 0, opacity: 0 }}
