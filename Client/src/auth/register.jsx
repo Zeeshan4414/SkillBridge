@@ -1,96 +1,249 @@
-import React, { useState } from 'react';
-import { UserIcon, EnvelopeIcon, LockClosedIcon } from '@heroicons/react/24/solid';
-import { useNavigate } from 'react-router-dom';
-import instance from '../api/axios';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion as Motion } from "motion/react";
+import {
+  AcademicCapIcon,
+  CheckCircleIcon,
+  EnvelopeIcon,
+  ExclamationCircleIcon,
+  LockClosedIcon,
+  UserGroupIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
+import instance from "../api/axios";
+import AuthLayout, { AuthFooterLink } from "./authLayout";
+import Button from "../components/ui/button";
+import Input from "../components/ui/input";
+import { fadeUp, staggerContainer, SPRING } from "../lib/motion";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const ACCOUNT_TYPES = [
+  {
+    value: "student",
+    label: "Student",
+    hint: "Learn, build projects and track goals",
+    icon: AcademicCapIcon,
+  },
+  {
+    value: "mentor",
+    label: "Mentor",
+    hint: "Guide students and review their work",
+    icon: UserGroupIcon,
+  },
+];
+
+function passwordStrength(password) {
+  let score = 0;
+  if (password.length >= 8) score += 1;
+  if (password.length >= 12) score += 1;
+  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
+  if (/\d/.test(password)) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
+  return Math.min(score, 4);
+}
+
+const STRENGTH_LABELS = ["Too weak", "Weak", "Fair", "Good", "Strong"];
 
 const Register = () => {
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  // Account type is a UI preference only for now: the server has no
+  // student/mentor field yet (roles are user/admin), so the API payload
+  // stays exactly name/email/password and the choice is kept locally.
+  const [accountType, setAccountType] = useState("student");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const strength = passwordStrength(form.password);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }));
+  };
+
+  const validate = () => {
+    const errors = {};
+    if (!form.name.trim()) errors.name = "Name is required";
+    if (!form.email.trim()) errors.email = "Email is required";
+    else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "Enter a valid email address";
+    if (!form.password) errors.password = "Password is required";
+    else if (form.password.length < 8) errors.password = "Use at least 8 characters";
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    if (submitting || !validate()) return;
+    setError("");
+    setSubmitting(true);
     try {
-      await instance.post('/auth/register', form);
-      navigate('/login');
+      await instance.post("/auth/register", form);
+      localStorage.setItem("accountType", accountType);
+      navigate("/login");
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      const message = err.response?.data?.message;
+      setError(
+        Array.isArray(message)
+          ? message.join(". ")
+          : message || (err.response ? "Registration failed. Please try again." : "Network error. Check your connection and try again."),
+      );
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 to-purple-200 flex items-center justify-center">
-      <form
+    <AuthLayout
+      direction={1}
+      title="Create your account"
+      subtitle="Join SkillBridge and start building with a mentor by your side."
+      footer={<AuthFooterLink text="Already have an account?" to="/login" linkText="Sign in" />}
+    >
+      <Motion.form
         onSubmit={handleSubmit}
-        className="bg-white shadow-xl rounded-lg p-8 w-full max-w-md animate-fade-in"
+        noValidate
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+        className="space-y-5"
       >
-        <h2 className="text-xl font-bold text-center mb-6 text-purple-700">Create Account</h2>
-        {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
+        <AnimatePresence initial={false}>
+          {error && (
+            <Motion.div
+              role="alert"
+              initial={{ opacity: 0, height: 0, y: -6 }}
+              animate={{ opacity: 1, height: "auto", y: 0 }}
+              exit={{ opacity: 0, height: 0, y: -6 }}
+              transition={{ duration: 0.25 }}
+              className="overflow-hidden"
+            >
+              <p className="flex items-start gap-2.5 rounded-field border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <ExclamationCircleIcon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
+                {error}
+              </p>
+            </Motion.div>
+          )}
+        </AnimatePresence>
 
-        <div className="relative mb-4">
-          <UserIcon className="h-5 w-5 text-gray-400 absolute left-3 top-3" />
-          <input
+        <Motion.fieldset variants={fadeUp}>
+          <legend className="mb-2 text-sm font-medium text-slate-700">I am joining as a</legend>
+          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
+            {ACCOUNT_TYPES.map(({ value, label, hint, icon: Icon }) => {
+              const selected = accountType === value;
+              return (
+                <Motion.button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setAccountType(value)}
+                  whileTap={{ scale: 0.97 }}
+                  transition={SPRING}
+                  className={`relative rounded-card border-2 p-4 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 ${
+                    selected
+                      ? "border-brand-600 bg-brand-50"
+                      : "border-slate-200 bg-white hover:border-brand-300"
+                  }`}
+                >
+                  {selected && (
+                    <Motion.span
+                      layoutId="account-type-check"
+                      transition={SPRING}
+                      className="absolute right-3 top-3 text-brand-600"
+                    >
+                      <CheckCircleIcon aria-hidden="true" className="h-5 w-5" />
+                    </Motion.span>
+                  )}
+                  <Icon aria-hidden="true" className={`h-7 w-7 ${selected ? "text-brand-600" : "text-slate-400"}`} />
+                  <span className="mt-2 block font-semibold text-slate-900">{label}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{hint}</span>
+                </Motion.button>
+              );
+            })}
+          </div>
+        </Motion.fieldset>
+
+        <Motion.div variants={fadeUp}>
+          <Input
+            label="Full name"
+            icon={UserIcon}
             type="text"
             name="name"
-            placeholder="Name"
+            placeholder="Your name"
+            autoComplete="name"
             value={form.name}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-400"
-            required
+            error={fieldErrors.name}
           />
-        </div>
+        </Motion.div>
 
-        <div className="relative mb-4">
-          <EnvelopeIcon className="h-5 w-5 text-gray-400 absolute left-3 top-3" />
-          <input
+        <Motion.div variants={fadeUp}>
+          <Input
+            label="Email"
+            icon={EnvelopeIcon}
             type="email"
             name="email"
-            placeholder="Email"
+            placeholder="you@example.com"
+            autoComplete="email"
             value={form.email}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-400"
-            required
+            error={fieldErrors.email}
           />
-        </div>
+        </Motion.div>
 
-        <div className="relative mb-6">
-          <LockClosedIcon className="h-5 w-5 text-gray-400 absolute left-3 top-3" />
-          <input
+        <Motion.div variants={fadeUp}>
+          <Input
+            label="Password"
+            icon={LockClosedIcon}
             type="password"
             name="password"
-            placeholder="Password"
+            placeholder="At least 8 characters"
+            autoComplete="new-password"
             value={form.password}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-400"
-            required
+            error={fieldErrors.password}
           />
-        </div>
+          <AnimatePresence initial={false}>
+            {form.password && (
+              <Motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.25 }}
+                className="overflow-hidden"
+              >
+                <div className="flex items-center gap-3 pt-2.5" aria-live="polite">
+                  <div className="flex flex-1 gap-1.5" aria-hidden="true">
+                    {[0, 1, 2, 3].map((i) => (
+                      <Motion.span
+                        key={i}
+                        animate={{ scaleX: i < strength ? 1 : 0.35, opacity: i < strength ? 1 : 0.35 }}
+                        transition={{ duration: 0.3, delay: i * 0.05 }}
+                        className={`h-1.5 flex-1 origin-left rounded-full ${
+                          strength <= 1 ? "bg-red-400" : strength === 2 ? "bg-amber-400" : "bg-emerald-500"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs font-medium text-slate-500">{STRENGTH_LABELS[strength]}</span>
+                </div>
+              </Motion.div>
+            )}
+          </AnimatePresence>
+        </Motion.div>
 
-        <button
-          type="submit"
-          className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 rounded transition duration-300"
-        >
-          Register
-        </button>
+        <Motion.div variants={fadeUp}>
+          <Button type="submit" loading={submitting}>
+            {submitting ? "Creating account…" : "Create account"}
+          </Button>
+        </Motion.div>
 
-        <p className="mt-4 text-sm text-center text-gray-500">
-          Already have an account?{' '}
-          <span
-            className="text-purple-600 hover:underline cursor-pointer"
-            onClick={() => navigate('/login')}
-          >
-            Login
-          </span>
-        </p>
-      </form>
-    </div>
+        <Motion.p variants={fadeUp} className="text-center text-xs leading-relaxed text-slate-400">
+          By creating an account you agree to our Terms of Service and Privacy Policy.
+        </Motion.p>
+      </Motion.form>
+    </AuthLayout>
   );
 };
 
