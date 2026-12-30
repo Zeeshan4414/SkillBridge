@@ -1,9 +1,10 @@
-import { motion as Motion } from "motion/react";
+import { motion as Motion, useReducedMotion } from "motion/react";
 
 // Animated checkbox: native input stays for keyboard/screen readers,
 // the visible box springs on toggle, gradient fills in and the check
 // draws itself. Label darkens on hover; whole row is the hit target.
 export default function Checkbox({ label, checked, onChange, name }) {
+  const reduce = useReducedMotion();
   return (
     <label className="group inline-flex min-h-11 cursor-pointer select-none items-center gap-2.5 py-2.5">
       <input
@@ -39,7 +40,7 @@ export default function Checkbox({ label, checked, onChange, name }) {
             strokeLinejoin="round"
             initial={false}
             animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
-            transition={{ duration: 0.28, delay: checked ? 0.06 : 0, ease: "easeOut" }}
+            transition={reduce ? { duration: 0 } : { duration: 0.28, delay: checked ? 0.06 : 0, ease: "easeOut" }}
           />
         </svg>
       </Motion.span>

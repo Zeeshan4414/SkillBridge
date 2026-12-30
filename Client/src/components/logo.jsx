@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { motion as Motion } from "motion/react";
+import { motion as Motion, useReducedMotion } from "motion/react";
 
 // SkillBridge mark: a geometric "S" drawn as one continuous bridge span —
 // the upper curve is the arc, the diagonal is the deck, and the white node
@@ -16,6 +16,8 @@ export default function Logo({
   onDark = false,
   pulse = true,
 }) {
+  const reduce = useReducedMotion();
+  const draw = animated && !reduce;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const tileId = `sb-tile-${uid}`;
   const markId = `sb-mark-${uid}`;
@@ -30,8 +32,8 @@ export default function Logo({
         fill="none"
         aria-hidden="true"
         className="shrink-0 drop-shadow-[0_10px_24px_rgba(124,58,237,0.45)]"
-        initial={animated ? { scale: 0.7, rotate: -8, opacity: 0 } : false}
-        animate={animated ? { scale: 1, rotate: 0, opacity: 1 } : undefined}
+        initial={draw ? { scale: 0.7, rotate: -8, opacity: 0 } : false}
+        animate={draw ? { scale: 1, rotate: 0, opacity: 1 } : undefined}
         transition={{ type: "spring", stiffness: 260, damping: 18 }}
       >
         <defs>
@@ -65,7 +67,7 @@ export default function Logo({
           strokeWidth="1.5"
         />
 
-        {animated ? (
+        {draw ? (
           <Motion.path
             d={S_PATH}
             stroke={`url(#${markId})`}
@@ -101,7 +103,7 @@ export default function Logo({
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
         />
         )}
-        {animated ? (
+        {draw ? (
           <Motion.g
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}

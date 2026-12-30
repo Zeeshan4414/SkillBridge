@@ -1,4 +1,5 @@
-import { AnimatePresence, motion as Motion } from "motion/react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion as Motion, useReducedMotion } from "motion/react";
 import { useLoader } from "../context/loaderContext";
 import Logo from "./logo";
 
@@ -6,10 +7,21 @@ import Logo from "./logo";
 // Only renders while real work is loading (no fake route-change delay).
 export default function GlobalLoader() {
   const { isLoading } = useLoader();
+  const reduce = useReducedMotion();
+  // Show-delay: fast work (<300ms) never flashes a half-drawn logo.
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!isLoading) {
+      setVisible(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setVisible(true), 300);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   return (
     <AnimatePresence>
-      {isLoading && (
+      {visible && (
         <Motion.div
           role="status"
           aria-label="Loading SkillBridge"
@@ -23,9 +35,9 @@ export default function GlobalLoader() {
             <div className="sb-aurora-orb sb-aurora-orb-slow absolute right-1/4 bottom-1/4 h-72 w-72 rounded-full bg-cyan-500/25 blur-3xl" />
           </div>
           <Motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex flex-col items-center"
           >
             <Logo size={84} animated />
@@ -35,8 +47,8 @@ export default function GlobalLoader() {
             <div className="mt-6 h-1 w-44 overflow-hidden rounded-full bg-white/10">
               <Motion.div
                 className="h-full w-1/2 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400"
-                animate={{ x: ["-100%", "220%"] }}
-                transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+                animate={reduce ? { x: "50%" } : { x: ["-100%", "220%"] }}
+                transition={reduce ? { duration: 0 } : { duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
               />
             </div>
           </Motion.div>
