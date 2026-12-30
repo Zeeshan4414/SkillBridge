@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence, motion as Motion } from "motion/react";
+import AuthLayout from "./auth/authLayout";
 import Register from "./auth/register";
 import Login from "./auth/login";
 import ProtectedRoute from "./components/protectedRoutes";
@@ -34,8 +35,12 @@ function App() {
       <AnimatePresence mode="wait" initial={false}>
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/register" element={<Page><Register /></Page>} />
-          <Route path="/login" element={<Page><Login /></Page>} />
+          {/* Shared auth shell: stage persists across login/register,
+              only the form sheet slides (see authLayout.jsx). */}
+          <Route element={<AuthLayout />}>
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+          </Route>
           <Route
             path="/dashboard"
             element={

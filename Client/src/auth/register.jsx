@@ -11,7 +11,8 @@ import {
   UserIcon,
 } from "@heroicons/react/24/outline";
 import instance from "../api/axios";
-import AuthLayout, { AuthFooterLink } from "./authLayout";
+import { AuthFooterLink, AuthFormSheet } from "./authLayout";
+import { useAuthStage } from "./auth-stage";
 import Button from "../components/ui/button";
 import Input from "../components/ui/input";
 import { fadeUp, staggerContainer, SPRING } from "../lib/motion";
@@ -102,15 +103,20 @@ const Register = () => {
     }
   };
 
+  useAuthStage({
+    headlineBefore: "Build your",
+    headlineAccent: "bridge.",
+    stageSubline:
+      accountType === "mentor"
+        ? "Guide a student from first commit to shipped project."
+        : "Start your first project with a mentor in your corner.",
+    progress: registerProgress(form, success),
+    farLabel: accountType === "mentor" ? "Your first student" : "Your first project",
+    success,
+  });
+
   return (
-    <AuthLayout
-      direction={1}
-      headlineBefore="Build your"
-      headlineAccent="bridge."
-      stageSubline={accountType === "mentor" ? "Guide a student from first commit to shipped project." : "Start your first project with a mentor in your corner."}
-      progress={registerProgress(form, success)}
-      farLabel={accountType === "mentor" ? "Your first student" : "Your first project"}
-      success={success}
+    <AuthFormSheet
       title="Create your account"
       subtitle="Join SkillBridge and start building with a mentor by your side."
       footer={<AuthFooterLink text="Already have an account?" to="/login" linkText="Sign in" />}
@@ -262,7 +268,7 @@ const Register = () => {
           Use a password you do not reuse elsewhere.
         </Motion.p>
       </Motion.form>
-    </AuthLayout>
+    </AuthFormSheet>
   );
 };
 

@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion as Motion } from "motion/react";
 import { EnvelopeIcon, ExclamationCircleIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import axios from "../api/axios";
-import AuthLayout, { AuthFooterLink } from "./authLayout";
+import { AuthFooterLink, AuthFormSheet } from "./authLayout";
+import { useAuthStage } from "./auth-stage";
 import Button from "../components/ui/button";
 import Checkbox from "../components/ui/checkbox";
 import Input from "../components/ui/input";
@@ -67,15 +68,18 @@ const Login = () => {
     }
   };
 
+  useAuthStage({
+    headlineBefore: "Learn by",
+    headlineAccent: "building.",
+    stageSubline:
+      "Pick up your project where you left it — your mentor, goals and milestones are waiting on the other side.",
+    progress: loginProgress(form, success),
+    farLabel: "Your workspace",
+    success,
+  });
+
   return (
-    <AuthLayout
-      direction={-1}
-      headlineBefore="Learn by"
-      headlineAccent="building."
-      stageSubline="Pick up your project where you left it — your mentor, goals and milestones are waiting on the other side."
-      progress={loginProgress(form, success)}
-      farLabel="Your workspace"
-      success={success}
+    <AuthFormSheet
       title="Welcome back"
       subtitle="Sign in to continue to your SkillBridge workspace."
       footer={<AuthFooterLink text="Don't have an account?" to="/register" linkText="Create account" />}
@@ -149,7 +153,7 @@ const Login = () => {
           </Button>
         </Motion.div>
       </Motion.form>
-    </AuthLayout>
+    </AuthFormSheet>
   );
 };
 
