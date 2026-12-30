@@ -10,9 +10,9 @@ export default function TextReveal({ text, className = "", delay = 0 }) {
         <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
           <Motion.span
             className="inline-block will-change-transform"
-            initial={{ y: "115%", rotate: 4 }}
-            animate={{ y: "0%", rotate: 0 }}
-            transition={{ duration: 0.65, delay: delay + i * 0.055, ease: EASE_OUT }}
+            initial={{ y: "130%", rotate: 9, filter: "blur(8px)" }}
+            animate={{ y: "0%", rotate: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.85, delay: delay + i * 0.1, ease: EASE_OUT }}
           >
             {word}
             {i < words.length - 1 ? "\u00A0" : ""}

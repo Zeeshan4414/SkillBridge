@@ -40,20 +40,50 @@ body {
 
 /* Aurora ambient background (transform/opacity only) */
 @keyframes sb-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(6%, -8%) scale(1.15); }
-  100% { transform: translate(-5%, 6%) scale(0.95); }
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  33% { transform: translate(14%, -12%) scale(1.3) rotate(8deg); }
+  66% { transform: translate(-10%, 10%) scale(0.9) rotate(-6deg); }
+  100% { transform: translate(8%, 14%) scale(1.2) rotate(5deg); }
 }
-.sb-aurora-orb { animation: sb-drift 16s ease-in-out infinite alternate; will-change: transform; }
-.sb-aurora-orb-slow { animation-duration: 22s; animation-delay: -8s; }
+.sb-aurora-orb { animation: sb-drift 10s ease-in-out infinite alternate; will-change: transform; }
+.sb-aurora-orb-slow { animation-duration: 14s; animation-delay: -6s; }
 
 @keyframes sb-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-24px) rotate(1.6deg); }
 }
-.sb-float { animation: sb-float 6s ease-in-out infinite; }
-.sb-float-slow { animation-duration: 8.5s; animation-delay: -3s; }
-.sb-float-fast { animation-duration: 5s; animation-delay: -1.5s; }
+.sb-float { animation: sb-float 4.5s ease-in-out infinite; will-change: transform; }
+.sb-float-slow { animation-duration: 6s; animation-delay: -2.5s; }
+.sb-float-fast { animation-duration: 3.8s; animation-delay: -1.2s; }
+
+/* Rotating conic ring behind hero / auth artwork */
+@keyframes sb-spin-slow { to { transform: rotate(360deg); } }
+.sb-spin-slow { animation: sb-spin-slow 24s linear infinite; will-change: transform; }
+
+/* Pulsing glow halo */
+@keyframes sb-pulse-glow {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.18); }
+}
+.sb-pulse-glow { animation: sb-pulse-glow 3.6s ease-in-out infinite; will-change: transform, opacity; }
+
+/* Animated gradient sweep for primary buttons */
+@keyframes sb-gradient-pan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.sb-btn-gradient {
+  background-size: 220% 220%;
+  animation: sb-gradient-pan 4s ease infinite;
+}
+
+/* Shimmer travelling across progress bars */
+@keyframes sb-shimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+.sb-shimmer { animation: sb-shimmer 1.8s ease-in-out infinite; will-change: transform; }
 
 /* Grain overlay for aurora panels */
 .sb-grain::after {
@@ -66,7 +96,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-aurora-orb, .sb-float { animation: none; }
+  .sb-aurora-orb, .sb-float, .sb-spin-slow, .sb-pulse-glow, .sb-btn-gradient, .sb-shimmer { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
