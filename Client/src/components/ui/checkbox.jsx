@@ -5,7 +5,7 @@ import { motion as Motion } from "motion/react";
 // draws itself. Label darkens on hover; whole row is the hit target.
 export default function Checkbox({ label, checked, onChange, name }) {
   return (
-    <label className="group inline-flex cursor-pointer select-none items-center gap-2.5 py-1">
+    <label className="group inline-flex min-h-11 cursor-pointer select-none items-center gap-2.5 py-2.5">
       <input
         type="checkbox"
         name={name}
@@ -28,7 +28,7 @@ export default function Checkbox({ label, checked, onChange, name }) {
           initial={false}
           animate={{ opacity: checked ? 1 : 0, scale: checked ? 1 : 0.4 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
-          className="absolute inset-0 bg-gradient-to-br from-brand-600 via-brand-500 to-accent-500"
+          className="absolute inset-0 bg-brand-600"
         />
         <svg viewBox="0 0 12 12" className="relative h-3 w-3" fill="none">
           <Motion.path

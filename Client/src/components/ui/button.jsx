@@ -35,7 +35,7 @@ export default function Button({
       transition={{ type: "spring", stiffness: 400, damping: 26 }}
       disabled={inactive}
       aria-busy={loading}
-      className={`sb-btn-premium group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-700 via-brand-500 to-accent-500 px-6 py-3.5 text-[15px] font-semibold tracking-wide text-white shadow-[0_10px_30px_-10px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_18px_40px_-12px_rgba(124,58,237,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:saturate-50 ${className}`}
+      className={`sb-btn-premium group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-700 via-brand-600 to-accent-600 px-6 py-3.5 text-[15px] font-semibold tracking-wide text-white shadow-[0_10px_30px_-10px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_18px_40px_-12px_rgba(124,58,237,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:saturate-50 ${className}`}
       {...props}
     >
       {/* one shine sweep per hover, not a loop */}

@@ -187,7 +187,7 @@ export default function Input({
           /* z-10 + colour-only focus change: icon must always stay visible. */
           <Icon
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-slate-400 transition-colors duration-200 group-focus-within:text-brand-600"
+            className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-slate-500 transition-colors duration-200 group-focus-within:text-brand-600"
           />
         )}
         <input
@@ -202,11 +202,11 @@ export default function Input({
           onClick={(e) => { syncSelection(e, true); onClick?.(e); }}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full rounded-field border-2 bg-white py-3.5 text-[15px] placeholder:text-slate-400 transition-[border-color,box-shadow] duration-200 focus:outline-none focus:ring-4 ${
+          className={`w-full rounded-field border-2 bg-white py-3.5 text-base placeholder:text-slate-500 transition-[border-color,box-shadow] duration-200 focus:outline-none focus:ring-4 ${
             masked
               ? "sb-masked-input text-transparent caret-transparent selection:bg-transparent"
               : "text-slate-900"
-          } ${Icon ? "pl-11" : "pl-4"} ${isPassword ? "pr-12" : "pr-4"} ${
+          } ${Icon ? "pl-11" : "pl-4"} ${isPassword ? "pr-14" : "pr-4"} ${
             error
               ? "border-red-400 focus:border-red-400 focus:ring-red-500/15"
               : "border-slate-300 hover:border-brand-300 focus:border-brand-500 focus:ring-brand-500/15"
@@ -223,7 +223,7 @@ export default function Input({
             transition={{ duration: 0.15 }}
             className={`pointer-events-none absolute top-0 z-[5] flex h-full items-center overflow-hidden ${
               Icon ? "left-11" : "left-4"
-            } right-12`}
+            } right-14`}
           >
             <div
               className="relative flex items-center"
@@ -272,7 +272,7 @@ export default function Input({
             onClick={() => setShow((v) => !v)}
             aria-label={show ? "Hide password" : "Show password"}
             aria-pressed={show}
-            className={`absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full p-2 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 ${show || success ? "text-brand-600 hover:text-brand-700" : "text-slate-500 hover:text-slate-700"}`}
+            className={`absolute right-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 ${show || success ? "text-brand-600 hover:text-brand-700" : "text-slate-500 hover:text-slate-700"}`}
           >
             <AnimatedEye show={show} success={success} reduce={reduce} />
           </button>
