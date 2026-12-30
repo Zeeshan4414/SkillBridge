@@ -7,7 +7,8 @@ import { EYE_VISUALS, getPasswordEyeState } from "./password-eye-state.js";
 //   hidden -> eyelid closed (curved lid line, no slash/cross)
 //   shown  -> eyelid open, pupil visible
 // No eyebrow, no glow, no blink timer, no focus dependence, so it can never
-// get stuck open or closed. Success briefly swaps the pupil for a
+// get stuck open or closed. Subtle eyelashes ride the lid in both
+// states. Success briefly swaps the pupil for a
 // drawn check. All paths share the same command structure, so the
 // eyelid morph is a clean interpolation.
 function AnimatedEye({ show, success, reduce }) {
@@ -37,6 +38,19 @@ function AnimatedEye({ show, success, reduce }) {
         animate={{ d: visual.eyeD }}
         transition={transition}
       />
+
+      {/* eyelashes: always visible, morph up (open) <-> down (closed) */}
+      {visual.lashes.map((d, i) => (
+        <Motion.path
+          key={i}
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          initial={false}
+          animate={{ d }}
+          transition={transition}
+        />
+      ))}
 
       <g clipPath={`url(#${clip})`}>
         {/* pupil: scales shut with the lid, opens with it */}

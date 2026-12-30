@@ -23,6 +23,16 @@ test("success overrides both and shows the check", () => {
   assert.equal(EYE_VISUALS.success.lid, "open");
 });
 
+test("eyelashes are present in every state and morph with the lid", () => {
+  for (const state of ["closed", "open", "success"]) {
+    assert.equal(EYE_VISUALS[state].lashes.length, 5);
+    for (const d of EYE_VISUALS[state].lashes) assert.match(d, /^M[\d.]+ [\d.]+ Q/);
+  }
+  // Closed lashes sweep below the lid line, open lashes rise above it.
+  assert.notDeepEqual(EYE_VISUALS.closed.lashes, EYE_VISUALS.open.lashes);
+  assert.deepEqual(EYE_VISUALS.success.lashes, EYE_VISUALS.open.lashes);
+});
+
 test("toggling is reversible with no stuck state", () => {
   let show = false;
   const seen = [];
