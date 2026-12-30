@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import type { Connection } from 'mongoose';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ProjectsModule } from './projects/projects.module';
@@ -9,7 +10,6 @@ import { GoalsModule } from './goals/goals.module';
 import { OpenaiModule } from './openai/openai.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { HealthController } from './health.controller';
-
 
 @Module({
   imports: [
@@ -23,7 +23,22 @@ import { HealthController } from './health.controller';
       useFactory: (configService: ConfigService) => ({
         uri: configService.get<string>('MONGODB_URI'),
         serverSelectionTimeoutMS: 5000,
-        retryAttempts: 1, lazyConnection: true, bufferCommands: false,
+        retryAttempts: 1,
+        bufferCommands: false,
+        connectionFactory: (connection: Connection) => {
+          const logger = new Logger('MongooseConnection');
+          connection.on('connected', () => {
+            logger.log('MongoDB connected');
+          });
+          connection.on('disconnected', () => {
+            logger.warn('MongoDB disconnected');
+          });
+          connection.on('error', (error: Error) => {
+            // Log only the error name: messages can embed the connection URI.
+            logger.error(`MongoDB connection error: ${error.name}`);
+          });
+          return connection;
+        },
       }),
       inject: [ConfigService],
     }),
@@ -34,7 +49,7 @@ import { HealthController } from './health.controller';
     NotificationsModule,
     GoalsModule,
     OpenaiModule,
-    DashboardModule
+    DashboardModule,
   ],
   controllers: [HealthController],
   providers: [],
