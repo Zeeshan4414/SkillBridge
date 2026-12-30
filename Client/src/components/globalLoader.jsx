@@ -1,16 +1,47 @@
-import React from 'react';
-import { useLoader } from '../context/loaderContext';
-import { MoonLoader} from 'react-spinners'
-const GlobalLoader = () => {
+import { AnimatePresence, motion } from "motion/react";
+import { useLoader } from "../context/loaderContext";
+import Logo from "./logo";
+
+// Branded loader: logo draw-in + progress line over aurora backdrop.
+// Only renders while real work is loading (no fake route-change delay).
+export default function GlobalLoader() {
   const { isLoading } = useLoader();
 
-  if (!isLoading) return null;
-
   return (
-    <div className="flex justify-center items-center h-screen">
-    <MoonLoader size={50} color="#3b82f6" />
-  </div>
+    <AnimatePresence>
+      {isLoading && (
+        <motion.div
+          role="status"
+          aria-label="Loading SkillBridge"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-slate-950"
+        >
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="sb-aurora-orb absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-violet-600/35 blur-3xl" />
+            <div className="sb-aurora-orb sb-aurora-orb-slow absolute right-1/4 bottom-1/4 h-72 w-72 rounded-full bg-cyan-500/25 blur-3xl" />
+          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex flex-col items-center"
+          >
+            <Logo size={64} animated />
+            <p className="mt-5 text-lg font-bold tracking-tight text-white">
+              Skill<span className="text-violet-400">Bridge</span>
+            </p>
+            <div className="mt-6 h-1 w-44 overflow-hidden rounded-full bg-white/10">
+              <motion.div
+                className="h-full w-1/2 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400"
+                animate={{ x: ["-100%", "220%"] }}
+                transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
-};
-
-export default GlobalLoader;
+}
