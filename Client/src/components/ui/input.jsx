@@ -1,6 +1,6 @@
-import { useId, useState } from "react";
-import { AnimatePresence, motion as Motion } from "motion/react";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion as Motion, useAnimationControls, useReducedMotion } from "motion/react";
+import { EyeIcon } from "@heroicons/react/24/outline";
 
 // Labeled input with inline error (slides down), focus glow, and a
 // show/hide toggle for passwords. Error shakes once via key change.
@@ -14,6 +14,35 @@ export default function Input({
 }) {
   const id = useId();
   const [show, setShow] = useState(false);
+  const [ripples, setRipples] = useState([]);
+  const reduce = useReducedMotion();
+  const pop = useAnimationControls();
+  const firstToggle = useRef(true);
+
+  // Password dots/text pop subtly on show/hide. Native inputs cannot
+  // animate per character, so the whole field scales a touch and the
+  // dot letter-spacing eases instead (see input className).
+  useEffect(() => {
+    if (firstToggle.current) {
+      firstToggle.current = false;
+      return;
+    }
+    if (!reduce) pop.start({ scale: [1, 1.018, 1], transition: { duration: 0.32, ease: "easeOut" } });
+  }, [show, pop, reduce]);
+
+  useEffect(() => {
+    if (error && !reduce) pop.start({ x: [0, -11, 11, -7, 7, -3, 0], transition: { duration: 0.45 } });
+  }, [error, pop, reduce]);
+
+  const toggleShow = (e) => {
+    if (!reduce) {
+      const r = e.currentTarget.getBoundingClientRect();
+      const id = Date.now() + Math.random();
+      setRipples((list) => [...list, { id, x: e.clientX - r.left, y: e.clientY - r.top }]);
+      setTimeout(() => setRipples((list) => list.filter((rp) => rp.id !== id)), 700);
+    }
+    setShow((v) => !v);
+  };
   const isPassword = type === "password";
   const inputType = isPassword && show ? "text" : type;
   const errorId = `${id}-error`;
@@ -23,9 +52,7 @@ export default function Input({
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
       </label>
-      <Motion.div
-        key={error ? `err-${error}` : "ok"}
-        animate={error ? { x: [0, -11, 11, -7, 7, -3, 0] } : { x: 0 }}
+      <Motion.div animate={pop}
         transition={{ duration: 0.45 }}
         className="group relative"
       >
@@ -40,7 +67,8 @@ export default function Input({
           type={inputType}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full rounded-field border-2 bg-white py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 transition-[border-color,box-shadow] duration-200 focus:outline-none focus:ring-4 ${
+          style={isPassword ? { letterSpacing: show ? "0em" : "0.22em" } : undefined}
+          className={`w-full rounded-field border-2 bg-white py-3.5 text-[15px] text-slate-900 placeholder:tracking-normal placeholder:text-slate-400 transition-[border-color,box-shadow,letter-spacing] duration-300 focus:outline-none focus:ring-4 ${
             Icon ? "pl-11" : "pl-4"
           } ${isPassword ? "pr-12" : "pr-4"} ${
             error
@@ -52,12 +80,37 @@ export default function Input({
         {isPassword && (
           <button
             type="button"
-            onClick={() => setShow((s) => !s)}
+            onClick={toggleShow}
             aria-label={show ? "Hide password" : "Show password"}
             aria-pressed={show}
-            className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+            className="absolute right-2 top-1/2 z-10 -translate-y-1/2 overflow-hidden rounded-full p-2 text-slate-400 transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
           >
-            {show ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+            {ripples.map((rp) => (
+              <span
+                key={rp.id}
+                aria-hidden="true"
+                className="sb-ripple sb-ripple-brand"
+                style={{ left: rp.x, top: rp.y, width: 72, height: 72 }}
+              />
+            ))}
+            {/* eye morphs on toggle: rotate + scale + crossfade, and the
+                slash draws itself across when the password is hidden */}
+            <Motion.span
+              key={show ? "shown" : "hidden"}
+              initial={reduce ? false : { rotate: -70, scale: 0.55, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 420, damping: 20 }}
+              className="relative block h-5 w-5"
+            >
+              <EyeIcon aria-hidden="true" className="h-5 w-5" />
+              <Motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ scaleX: show ? 0 : 1, opacity: show ? 0 : 1 }}
+                transition={{ duration: 0.28, ease: [0.65, 0, 0.35, 1], delay: show ? 0 : 0.08 }}
+                className="absolute left-1/2 top-1/2 h-[2px] w-[130%] origin-left -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-full bg-current"
+              />
+            </Motion.span>
           </button>
         )}
       </Motion.div>
