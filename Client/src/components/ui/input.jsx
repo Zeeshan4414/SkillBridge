@@ -30,14 +30,17 @@ export default function Input({
         className="group relative"
       >
         {Icon && (
-          <Icon aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition-all duration-200 group-focus-within:scale-125 group-focus-within:text-brand-600" />
+          /* z-10 + colour-only focus change: icon must always stay visible.
+             (Previously the input's focus transform painted its white
+             background over the icon, making it disappear on click.) */
+          <Icon aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-slate-400 transition-colors duration-200 group-focus-within:text-brand-600" />
         )}
         <input
           id={id}
           type={inputType}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full rounded-field border-2 bg-white py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:-translate-y-0.5 focus:outline-none focus:ring-4 ${
+          className={`w-full rounded-field border-2 bg-white py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 transition-[border-color,box-shadow] duration-200 focus:outline-none focus:ring-4 ${
             Icon ? "pl-11" : "pl-4"
           } ${isPassword ? "pr-12" : "pr-4"} ${
             error
@@ -52,7 +55,7 @@ export default function Input({
             onClick={() => setShow((s) => !s)}
             aria-label={show ? "Hide password" : "Show password"}
             aria-pressed={show}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+            className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
           >
             {show ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
           </button>
