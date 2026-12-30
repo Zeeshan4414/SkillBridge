@@ -54,6 +54,7 @@ const Register = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const strength = passwordStrength(form.password);
 
@@ -81,7 +82,8 @@ const Register = () => {
     try {
       await instance.post("/auth/register", form);
       localStorage.setItem("accountType", accountType);
-      navigate("/login");
+      setSuccess(true);
+      setTimeout(() => navigate("/login"), 550);
     } catch (err) {
       const message = err.response?.data?.message;
       setError(
@@ -199,6 +201,7 @@ const Register = () => {
             label="Password"
             icon={LockClosedIcon}
             type="password"
+            success={success}
             name="password"
             placeholder="At least 8 characters"
             autoComplete="new-password"

@@ -16,6 +16,7 @@ const Login = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
   // UI only for now — token storage is unchanged either way.
   const [remember, setRemember] = useState(false);
   const navigate = useNavigate();
@@ -44,7 +45,8 @@ const Login = () => {
       localStorage.setItem("token", res.data.accessToken);
       localStorage.setItem("role", res.data.user.role);
       localStorage.setItem("name", res.data.user.name);
-      navigate("/dashboard");
+      setSuccess(true);
+      setTimeout(() => navigate("/dashboard"), 550);
     } catch (err) {
       const message = err.response?.data?.message;
       setError(
@@ -108,6 +110,7 @@ const Login = () => {
             label="Password"
             icon={LockClosedIcon}
             type="password"
+            success={success}
             name="password"
             placeholder="Your password"
             autoComplete="current-password"
