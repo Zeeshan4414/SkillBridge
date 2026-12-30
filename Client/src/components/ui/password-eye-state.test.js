@@ -25,7 +25,7 @@ test("success overrides both and shows the check", () => {
 
 test("eyelashes are present in every state and morph with the lid", () => {
   for (const state of ["closed", "open", "success"]) {
-    assert.equal(EYE_VISUALS[state].lashes.length, 5);
+    assert.equal(EYE_VISUALS[state].lashes.length, 3);
     for (const d of EYE_VISUALS[state].lashes) assert.match(d, /^M[\d.]+ [\d.]+ Q/);
   }
   // Closed lashes sweep below the lid line, open lashes rise above it.

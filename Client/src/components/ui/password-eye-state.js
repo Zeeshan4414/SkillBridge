@@ -20,22 +20,19 @@ export function getPasswordEyeState({ show, success = false }) {
 // The eye outline morphs between an open almond and a single
 // curved eyelid line. Both paths share the same command structure
 // (M Q Q Z), so Motion interpolates the lid closing/opening.
-// Five lashes anchored along the upper lid. Same command structure
-// (M Q) in every state so Motion morphs them with the lid: up and
-// out when open, down when the lid closes, like a real eye.
+// Three short lashes anchored on the lid curve, angled outward.
+// Same command structure (M Q) in every state so Motion morphs
+// them with the lid: up when open, down when closed, like a real
+// eye. (Five long vertical lashes read as a crown, not an eye.)
 const LASHES_OPEN = [
-  "M5 9.8 Q4.3 8.3 3.9 6.9",
-  "M8 8.6 Q7.6 7.0 7.3 5.4",
-  "M12 8.3 Q12 6.6 12 4.9",
-  "M16 8.6 Q16.4 7.0 16.7 5.4",
-  "M19 9.8 Q19.7 8.3 20.1 6.9",
+  "M6.5 9.2 Q5.9 8.2 5.2 7.4",
+  "M12 8.2 Q12 7.1 12 6.1",
+  "M17.5 9.2 Q18.1 8.2 18.8 7.4",
 ];
 const LASHES_CLOSED = [
-  "M5 13.3 Q4.3 14.7 3.9 16.1",
-  "M8 14 Q7.6 15.5 7.3 17.0",
-  "M12 14.3 Q12 15.9 12 17.5",
-  "M16 14 Q16.4 15.5 16.7 17.0",
-  "M19 13.3 Q19.7 14.7 20.1 16.1",
+  "M6.5 13.8 Q5.9 14.8 5.2 15.6",
+  "M12 14.4 Q12 15.5 12 16.5",
+  "M17.5 13.8 Q18.1 14.8 18.8 15.6",
 ];
 
 export const EYE_VISUALS = {

@@ -18,7 +18,7 @@ function AnimatedEye({ show, success, reduce }) {
   const visual = EYE_VISUALS[state];
   const transition = reduce
     ? { duration: 0 }
-    : { duration: 0.28, ease: [0.4, 0, 0.2, 1] };
+    : { duration: 0.24, ease: [0.4, 0, 0.2, 1] };
 
   return (
     <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
@@ -31,7 +31,7 @@ function AnimatedEye({ show, success, reduce }) {
       {/* eyelid outline: morphs open almond <-> closed curved lid */}
       <Motion.path
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
         initial={false}
@@ -44,7 +44,7 @@ function AnimatedEye({ show, success, reduce }) {
         <Motion.path
           key={i}
           stroke="currentColor"
-          strokeWidth="1.6"
+          strokeWidth="1.3"
           strokeLinecap="round"
           initial={false}
           animate={{ d }}
@@ -60,8 +60,9 @@ function AnimatedEye({ show, success, reduce }) {
           transition={transition}
           style={{ transformOrigin: "12px 12px" }}
         >
-          <circle cx="12" cy="12" r="3.4" stroke="currentColor" strokeWidth="1.7" />
-          <circle cx="12" cy="12" r="1.35" fill="currentColor" />
+          {/* filled iris + highlight: reads as a pupil at 24px */}
+          <circle cx="12" cy="12" r="3.1" fill="currentColor" />
+          <circle cx="13.1" cy="10.9" r="1" fill="#fff" />
         </Motion.g>
 
         {/* success check */}
