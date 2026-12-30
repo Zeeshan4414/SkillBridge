@@ -129,7 +129,8 @@ const Register = () => {
         <Motion.fieldset variants={fadeUp}>
           <legend className="mb-2 text-sm font-medium text-slate-700">I am joining as a</legend>
           <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
-            {ACCOUNT_TYPES.map(({ value, label, hint, icon: Icon }) => {
+            {ACCOUNT_TYPES.map(({ value, label, hint, icon }) => {
+              const RoleIcon = icon;
               const selected = accountType === value;
               return (
                 <Motion.button
@@ -155,7 +156,7 @@ const Register = () => {
                       <CheckCircleIcon aria-hidden="true" className="h-5 w-5" />
                     </Motion.span>
                   )}
-                  <Icon aria-hidden="true" className={`h-7 w-7 ${selected ? "text-brand-600" : "text-slate-400"}`} />
+                  <RoleIcon aria-hidden="true" className={`h-7 w-7 ${selected ? "text-brand-600" : "text-slate-400"}`} />
                   <span className="mt-2 block font-semibold text-slate-900">{label}</span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{hint}</span>
                 </Motion.button>
