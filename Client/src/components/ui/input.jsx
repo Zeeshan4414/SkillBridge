@@ -1,34 +1,47 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion as Motion, useAnimationControls, useReducedMotion } from "motion/react";
-// 3D eye: pupil follows the caret, eyelid blinks periodically,
-// toggle flips rotateY to the slashed state. Professional, small.
-function AnimatedEye({ open, pupilX, reduce }) {
+// Bridge Guardian eye — SkillBridge's own reactive login motif.
+// Combines trending patterns without a cartoon mascot: the reactive
+// avatar's gaze-following + cover-eyes states, password morph, and
+// success reaction, redrawn from the logo itself. The upper eyelid is
+// the bridge arc, the pupil is the bridge node (student<->mentor point).
+// States: resting (half-open) -> guarded (password focused & hidden:
+// arc lowers like a visor, node shrinks = "I'm not looking") -> open
+// (revealed: arc lifts, node pupil follows the caret) -> success
+// (node morphs into a drawn check).
+function AnimatedEye({ state, pupilX, reduce }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const grad = `sb-eye-grad-${uid}`;
+  const lidY = state === "guarded" ? 5.2 : state === "resting" ? 1.6 : 0;
+  const pupilScale = state === "guarded" ? 0.45 : 1;
+  const spring = reduce ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 24 };
   return (
-    <Motion.span
-      animate={reduce ? undefined : { rotateY: open ? 0 : 180 }}
-      transition={{ type: "spring", stiffness: 320, damping: 24 }}
-      style={{ transformPerspective: 400, transformStyle: "preserve-3d" }}
-      className="relative block h-5 w-5"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 overflow-visible" aria-hidden="true">
-        <g className={reduce ? undefined : "sb-eye-blink"}>
-          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-          <Motion.circle
-            cx="12" cy="12" r="3.2"
-            fill="currentColor" stroke="none"
-            animate={{ x: pupilX }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
-          />
-          <circle cx="13.1" cy="10.9" r="0.9" fill="white" stroke="none" opacity="0.9" />
-        </g>
-        <Motion.path
-          d="M4 4l16 16"
-          initial={false}
-          animate={{ pathLength: open ? 0 : 1, opacity: open ? 0 : 1 }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
-        />
-      </svg>
-    </Motion.span>
+    <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6 overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id={grad} x1="2" y1="12" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#7c3aed" />
+          <stop offset="55%" stopColor="#d946ef" />
+          <stop offset="100%" stopColor="#06b6d4" />
+        </linearGradient>
+      </defs>
+      {/* lower deck arc */}
+      <path d="M3 13.5S6.5 19 12 19s9-5.5 9-5.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" opacity="0.55" />
+      {/* node pupil / success check */}
+      {state === "success" ? (
+        <Motion.path d="M7.5 12.5l3 3 6-6.5" stroke={`url(#${grad})`} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
+          initial={reduce ? false : { pathLength: 0, scale: 0.6 }} animate={{ pathLength: 1, scale: 1 }}
+          transition={{ duration: 0.4, ease: "easeOut" }} style={{ transformOrigin: "12px 12px" }} />
+      ) : (
+        <Motion.g animate={{ x: state === "open" ? pupilX : 0, scale: pupilScale }} transition={spring} style={{ transformOrigin: "12px 12px" }}>
+          <circle cx="12" cy="12" r="4.6" fill="none" stroke={`url(#${grad})`} strokeWidth="1.4" opacity="0.75" className={reduce ? undefined : "sb-node-pulse"} style={{ transformBox: "fill-box", transformOrigin: "center" }} />
+          <circle cx="12" cy="12" r="3" fill={`url(#${grad})`} />
+          <circle cx="13" cy="11" r="0.9" fill="white" opacity="0.95" />
+        </Motion.g>
+      )}
+      {/* bridge-arc eyelid / visor */}
+      <Motion.path d="M2.5 12S6 5 12 5s9.5 7 9.5 7" stroke={`url(#${grad})`} strokeWidth="2.1" strokeLinecap="round"
+        animate={{ y: lidY }} transition={spring} />
+    </svg>
   );
 }
 
@@ -62,6 +75,7 @@ export default function Input({
   onBlur,
   onKeyUp,
   onClick,
+  success = false,
   ...props
 }) {
   const id = useId();
@@ -203,8 +217,15 @@ export default function Input({
                       exit={reduce ? { opacity: 0 } : { scale: 0, y: 4, rotateX: 70, opacity: 0 }}
                       transition={{ type: "spring", stiffness: 460, damping: 17, mass: 0.7 }}
                       style={{ transformPerspective: 240 }}
-                      className="sb-dot-3d block h-[9px] w-[9px] rounded-full"
-                    />
+                      className={`sb-dot-3d relative block h-[9px] w-[9px] rounded-full ${success ? "sb-dot-success" : ""}`}
+                    >
+                      {/* node ring: character lands as a bridge node, ring settles */}
+                      {!reduce && (
+                        <Motion.span aria-hidden="true" className="absolute inset-0 rounded-full border border-fuchsia-400/70"
+                          initial={{ scale: 0.6, opacity: 0.9 }} animate={{ scale: 2.1, opacity: 0 }}
+                          transition={{ duration: 0.45, ease: "easeOut" }} />
+                      )}
+                    </Motion.span>
                   </Motion.span>
                 ))}
               </AnimatePresence>
@@ -227,7 +248,7 @@ export default function Input({
             className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full p-2 text-slate-400 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
           >
             <AnimatedEye
-              open={show}
+              state={success ? "success" : show ? "open" : selection.focused ? "guarded" : "resting"}
               reduce={reduce}
               pupilX={Math.max(-2.4, Math.min(2.4, (selection.start / Math.max(1, String(currentValue).length)) * 4.8 - 2.4))}
             />

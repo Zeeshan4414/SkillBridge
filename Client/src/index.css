@@ -322,6 +322,7 @@ body {
   0%, 92%, 100% { transform: scaleY(1); }
   95% { transform: scaleY(0.08); }
 }
+.sb-dot-success { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 18%, rgba(255,255,255,0) 42%), radial-gradient(circle at 50% 55%, #67e8f9 0%, #06b6d4 55%, #155e75 100%); }
 .sb-eye-blink {
   transform-origin: center;
   transform-box: fill-box;
