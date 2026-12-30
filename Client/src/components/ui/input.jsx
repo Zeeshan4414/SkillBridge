@@ -1,6 +1,36 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion as Motion, useAnimationControls, useReducedMotion } from "motion/react";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+// 3D eye: pupil follows the caret, eyelid blinks periodically,
+// toggle flips rotateY to the slashed state. Professional, small.
+function AnimatedEye({ open, pupilX, reduce }) {
+  return (
+    <Motion.span
+      animate={reduce ? undefined : { rotateY: open ? 0 : 180 }}
+      transition={{ type: "spring", stiffness: 320, damping: 24 }}
+      style={{ transformPerspective: 400, transformStyle: "preserve-3d" }}
+      className="relative block h-5 w-5"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 overflow-visible" aria-hidden="true">
+        <g className={reduce ? undefined : "sb-eye-blink"}>
+          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+          <Motion.circle
+            cx="12" cy="12" r="3.2"
+            fill="currentColor" stroke="none"
+            animate={{ x: pupilX }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+          />
+          <circle cx="13.1" cy="10.9" r="0.9" fill="white" stroke="none" opacity="0.9" />
+        </g>
+        <Motion.path
+          d="M4 4l16 16"
+          initial={false}
+          animate={{ pathLength: open ? 0 : 1, opacity: open ? 0 : 1 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
+        />
+      </svg>
+    </Motion.span>
+  );
+}
 
 // Labeled input with inline error, a calm focus ring, and — for
 // passwords — custom animated masking.
@@ -168,11 +198,12 @@ export default function Input({
                     style={{ width: DOT_SLOT }}
                   >
                     <Motion.span
-                      initial={reduce ? false : { scale: 0, y: 3 }}
-                      animate={{ scale: 1, y: 0 }}
-                      exit={reduce ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                      transition={{ type: "spring", stiffness: 520, damping: 26, mass: 0.7 }}
-                      className="block h-[7px] w-[7px] rounded-full bg-gradient-to-br from-brand-600 to-accent-500"
+                      initial={reduce ? false : { scale: 0.4, y: -12, rotateX: -95, opacity: 0 }}
+                      animate={{ scale: 1, y: 0, rotateX: 0, opacity: 1 }}
+                      exit={reduce ? { opacity: 0 } : { scale: 0, y: 4, rotateX: 70, opacity: 0 }}
+                      transition={{ type: "spring", stiffness: 460, damping: 17, mass: 0.7 }}
+                      style={{ transformPerspective: 240 }}
+                      className="sb-dot-3d block h-[9px] w-[9px] rounded-full"
                     />
                   </Motion.span>
                 ))}
@@ -195,24 +226,11 @@ export default function Input({
             aria-pressed={show}
             className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full p-2 text-slate-400 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
           >
-            {/* Standard eye / eye-off, crossfading with a slight scale.
-                No rotation or ripple — calm and professional. */}
-            <AnimatePresence mode="wait" initial={false}>
-              <Motion.span
-                key={show ? "shown" : "hidden"}
-                initial={reduce ? false : { opacity: 0, scale: 0.85 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                className="block h-5 w-5"
-              >
-                {show ? (
-                  <EyeSlashIcon aria-hidden="true" className="h-5 w-5" />
-                ) : (
-                  <EyeIcon aria-hidden="true" className="h-5 w-5" />
-                )}
-              </Motion.span>
-            </AnimatePresence>
+            <AnimatedEye
+              open={show}
+              reduce={reduce}
+              pupilX={Math.max(-2.4, Math.min(2.4, (selection.start / Math.max(1, String(currentValue).length)) * 4.8 - 2.4))}
+            />
           </button>
         )}
       </Motion.div>
