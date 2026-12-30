@@ -164,7 +164,7 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
             variants={staggerContainer}
             initial="hidden"
             animate="show"
-            className="mb-10 flex flex-wrap gap-2.5 text-sm text-slate-200"
+            className="mb-14 flex flex-wrap gap-2.5 text-sm text-slate-200"
           >
             {["Project tracking", "Goal milestones", "Mentor feedback", "Notifications"].map((item, i) => (
               <Motion.li key={item} variants={popIn} whileHover={{ scale: 1.12, y: -3 }}>
@@ -229,27 +229,17 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
       </section>
 
       {/* Form panel */}
-      <main ref={formRef} onMouseMove={onFormMove} className="relative flex items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
-        {/* Ambient loops stay visible on every screen size — on mobile this
-            panel is the whole page, so it must keep moving after entrance. */}
+      <main ref={formRef} onMouseMove={onFormMove} className="relative flex items-center justify-center overflow-hidden px-5 py-8 sm:px-10 sm:py-10">
+        {/* Calm ambient loops behind the form: drifting grid + soft aurora
+            keep the page alive on mobile without fighting the inputs.
+            The louder effects (ring, particles, marquee) live only on
+            the brand panel. */}
         <div aria-hidden="true" className="sb-grid-drift sb-grid-drift-light absolute -inset-12" />
         <div aria-hidden="true" className="sb-spotlight-light pointer-events-none absolute inset-0" />
-        <div aria-hidden="true" className="sb-aurora-orb absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-300/70 blur-[80px] lg:opacity-50" />
-        <div aria-hidden="true" className="sb-aurora-orb sb-aurora-orb-slow absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-accent-400/45 blur-[80px] lg:opacity-50" />
-        <div aria-hidden="true" className="sb-aurora-orb sb-aurora-orb-rev absolute left-[55%] top-[38%] h-56 w-56 lg:opacity-40"><div className="sb-blob h-full w-full bg-fuchsia-300/40 blur-[70px]" /></div>
-        <div
-          aria-hidden="true"
-          className="sb-spin-slow absolute -right-28 top-[6%] h-72 w-72 rounded-full opacity-30 [background:conic-gradient(from_0deg,transparent_0deg,rgba(139,92,246,0.9)_60deg,transparent_130deg,rgba(34,211,238,0.9)_210deg,transparent_290deg)] [mask:radial-gradient(closest-side,transparent_68%,black_69%,black_78%,transparent_79%)]"
-        />
-        <div aria-hidden="true" className="sb-pulse-glow absolute bottom-[14%] right-[12%] h-32 w-32 rounded-full bg-brand-400/30 blur-[55px]" />
-        {PARTICLES.slice(0, 6).map((p, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className="sb-twinkle absolute rounded-full bg-brand-400 shadow-[0_0_10px_2px_rgba(139,92,246,0.55)]"
-            style={{ left: p.left, top: p.top, width: p.size, height: p.size, animationDelay: p.delay }}
-          />
-        ))}
+        <div aria-hidden="true" className="sb-aurora-orb absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-300/50 blur-[80px] lg:opacity-50" />
+        <div aria-hidden="true" className="sb-aurora-orb sb-aurora-orb-slow absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-accent-400/35 blur-[80px] lg:opacity-50" />
+        <div aria-hidden="true" className="sb-aurora-orb sb-aurora-orb-rev absolute left-[55%] top-[38%] h-56 w-56 lg:opacity-40"><div className="sb-blob h-full w-full bg-fuchsia-300/30 blur-[70px]" /></div>
+        <div aria-hidden="true" className="sb-pulse-glow absolute bottom-[14%] right-[12%] h-32 w-32 rounded-full bg-brand-400/25 blur-[55px]" />
 
         <Motion.div
           initial={{ opacity: 0, x: direction * 120, scale: 0.95, filter: "blur(10px)" }}
@@ -257,10 +247,10 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
           transition={{ type: "spring", stiffness: 150, damping: 20 }}
           className="relative w-full max-w-md"
         >
-          <div className="mb-8 lg:hidden">
+          <div className="mb-6 lg:hidden">
             <Logo size={44} animated withWordmark />
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-[34px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
             <TextReveal text={title} />
           </h1>
           <p className="mt-2 text-[15px] text-slate-500">{subtitle}</p>
@@ -268,9 +258,8 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
           <div aria-hidden="true" className="sb-btn-gradient relative mt-4 h-1.5 w-28 overflow-hidden rounded-full bg-gradient-to-r from-brand-500 via-fuchsia-500 to-accent-500">
             <span className="sb-shimmer absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
           </div>
-          <Marquee className="mt-5 max-w-md" itemClassName="text-slate-400" />
-          <div className="mt-8">{children}</div>
-          {footer && <div className="mt-7 text-center text-sm text-slate-500">{footer}</div>}
+          <div className="mt-7">{children}</div>
+          {footer && <div className="mt-6 text-center text-sm text-slate-500">{footer}</div>}
         </Motion.div>
       </main>
     </div>
