@@ -5,7 +5,8 @@ import { EASE_OUT } from "../../lib/motion";
 export default function TextReveal({ text, className = "", delay = 0 }) {
   const words = text.split(" ");
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((word, i) => (
         <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
           <Motion.span
