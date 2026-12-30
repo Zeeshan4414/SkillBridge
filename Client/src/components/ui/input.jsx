@@ -25,24 +25,24 @@ export default function Input({
       </label>
       <Motion.div
         key={error ? `err-${error}` : "ok"}
-        animate={error ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
-        transition={{ duration: 0.35 }}
-        className="relative"
+        animate={error ? { x: [0, -11, 11, -7, 7, -3, 0] } : { x: 0 }}
+        transition={{ duration: 0.45 }}
+        className="group relative"
       >
         {Icon && (
-          <Icon aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <Icon aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition-all duration-200 group-focus-within:scale-125 group-focus-within:text-brand-600" />
         )}
         <input
           id={id}
           type={inputType}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full rounded-field border bg-white py-3 text-[15px] text-slate-900 placeholder:text-slate-400 transition-shadow duration-200 focus:outline-none focus:ring-4 ${
+          className={`w-full rounded-field border-2 bg-white py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:-translate-y-0.5 focus:outline-none focus:ring-4 ${
             Icon ? "pl-11" : "pl-4"
           } ${isPassword ? "pr-12" : "pr-4"} ${
             error
-              ? "border-red-400 focus:border-red-400 focus:ring-red-500/15"
-              : "border-slate-300 focus:border-brand-500 focus:ring-brand-500/15"
+              ? "border-red-400 focus:border-red-400 focus:shadow-[0_14px_36px_-12px_rgba(239,68,68,0.55)] focus:ring-red-500/20"
+              : "border-slate-300 hover:border-brand-300 focus:border-brand-500 focus:shadow-[0_14px_36px_-12px_rgba(124,58,237,0.6)] focus:ring-brand-500/25"
           }`}
           {...props}
         />

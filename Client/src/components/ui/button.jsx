@@ -21,8 +21,8 @@ export default function Button({
   const onMove = (e) => {
     if (reduce || !ref.current || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (r.left + r.width / 2)) * 0.22);
-    y.set((e.clientY - (r.top + r.height / 2)) * 0.32);
+    x.set((e.clientX - (r.left + r.width / 2)) * 0.38);
+    y.set((e.clientY - (r.top + r.height / 2)) * 0.55);
   };
   const onLeave = () => {
     x.set(0);
@@ -35,13 +35,14 @@ export default function Button({
       style={{ x: sx, y: sy }}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      whileTap={disabled || loading ? undefined : { scale: 0.97 }}
+      whileHover={disabled || loading ? undefined : { scale: 1.035 }}
+      whileTap={disabled || loading ? undefined : { scale: 0.95 }}
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 px-6 py-3.5 text-[15px] font-semibold text-white shadow-glow transition-[filter] duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`sb-btn-gradient group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-600 via-fuchsia-500 to-accent-500 px-6 py-4 text-base font-bold text-white shadow-[0_16px_44px_-10px_rgba(124,58,237,0.75)] transition-[filter,box-shadow] duration-200 hover:brightness-115 hover:shadow-[0_22px_54px_-10px_rgba(217,70,239,0.7)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       {...props}
     >
-      <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+      <span className="pointer-events-none absolute inset-0 -translate-x-[130%] skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[130%]" />
       {loading && (
         <span
           aria-hidden="true"

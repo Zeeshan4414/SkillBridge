@@ -139,11 +139,12 @@ const Register = () => {
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setAccountType(value)}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={{ scale: 1.04, y: -4 }}
+                  whileTap={{ scale: 0.95 }}
                   transition={SPRING}
                   className={`relative rounded-card border-2 p-4 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/30 ${
                     selected
-                      ? "border-brand-600 bg-brand-50"
+                      ? "border-brand-600 bg-brand-50 shadow-[0_16px_40px_-14px_rgba(124,58,237,0.65)]"
                       : "border-slate-200 bg-white hover:border-brand-300"
                   }`}
                 >
