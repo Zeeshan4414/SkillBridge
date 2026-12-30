@@ -2,7 +2,7 @@
 
 SkillBridge is a full-stack project and goal management app. Users can create and manage projects, track goals, and receive in-app notifications.
 
-Status: skeleton README (Day 1). See [docs/ROADMAP.md](docs/ROADMAP.md) for the roadmap issue list.
+Status: deployed on Vercel. Client: https://skillbridge-client.vercel.app — Server API: https://skillbridge-server.vercel.app (health check: https://skillbridge-server.vercel.app/health). See [docs/ROADMAP.md](docs/ROADMAP.md) for the roadmap issue list.
 
 ## Tech stack
 
