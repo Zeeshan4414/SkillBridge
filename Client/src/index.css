@@ -1,74 +1,42 @@
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
 
-/* :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-accent-400: #22d3ee;
+  --color-accent-500: #06b6d4;
+  --color-accent-600: #0891b2;
+  --color-ink-900: #0b1020;
+  --color-ink-800: #121830;
+  --color-ink-700: #1b2342;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  --radius-card: 1.25rem;
+  --radius-field: 0.875rem;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  --shadow-card: 0 20px 50px -20px rgb(11 16 32 / 0.35);
+  --shadow-glow: 0 12px 40px -8px rgb(124 58 237 / 0.55);
+}
+
+html {
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  background: var(--color-ink-900);
+  color: #0f172a;
 }
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
-} */
 
 /* Aurora ambient background (transform/opacity only) */
 @keyframes sb-drift {
@@ -84,6 +52,18 @@ button:focus-visible {
   50% { transform: translateY(-12px); }
 }
 .sb-float { animation: sb-float 6s ease-in-out infinite; }
+.sb-float-slow { animation-duration: 8.5s; animation-delay: -3s; }
+.sb-float-fast { animation-duration: 5s; animation-delay: -1.5s; }
+
+/* Grain overlay for aurora panels */
+.sb-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+}
 
 @media (prefers-reduced-motion: reduce) {
   .sb-aurora-orb, .sb-float { animation: none; }
