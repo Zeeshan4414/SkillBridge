@@ -1,0 +1,54 @@
+import { useRef } from "react";
+import { motion as Motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+
+// Magnetic primary button: drifts toward the cursor on fine pointers,
+// label parallaxes slightly more. Springs back on leave. Disabled under
+// reduced motion / touch (no hover). Loading state blocks double submit.
+export default function Button({
+  children,
+  loading = false,
+  disabled = false,
+  className = "",
+  ...props
+}) {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 180, damping: 16, mass: 0.15 });
+  const sy = useSpring(y, { stiffness: 180, damping: 16, mass: 0.15 });
+
+  const onMove = (e) => {
+    if (reduce || !ref.current || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const r = ref.current.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * 0.22);
+    y.set((e.clientY - (r.top + r.height / 2)) * 0.32);
+  };
+  const onLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <Motion.button
+      ref={ref}
+      style={{ x: sx, y: sy }}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      whileTap={disabled || loading ? undefined : { scale: 0.97 }}
+      disabled={disabled || loading}
+      aria-busy={loading}
+      className={`group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 px-6 py-3.5 text-[15px] font-semibold text-white shadow-glow transition-[filter] duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      {...props}
+    >
+      <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+      {loading && (
+        <span
+          aria-hidden="true"
+          className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+        />
+      )}
+      <span className="relative">{children}</span>
+    </Motion.button>
+  );
+}
