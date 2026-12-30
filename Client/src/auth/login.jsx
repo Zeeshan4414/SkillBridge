@@ -8,7 +8,6 @@ import { useAuthStage } from "./auth-stage";
 import Button from "../components/ui/button";
 import Checkbox from "../components/ui/checkbox";
 import Input from "../components/ui/input";
-import { fadeUp, staggerContainer } from "../lib/motion";
 
 import { EMAIL_PATTERN, loginProgress } from "./bridge-progress";
 
@@ -84,14 +83,7 @@ const Login = () => {
       subtitle="Sign in to continue to your SkillBridge workspace."
       footer={<AuthFooterLink text="Don't have an account?" to="/register" linkText="Create account" />}
     >
-      <Motion.form
-        onSubmit={handleSubmit}
-        noValidate
-        variants={staggerContainer}
-        initial="hidden"
-        animate="show"
-        className="space-y-4 sm:space-y-5"
-      >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
         <AnimatePresence initial={false}>
           {error && (
             <Motion.div
@@ -110,7 +102,7 @@ const Login = () => {
           )}
         </AnimatePresence>
 
-        <Motion.div variants={fadeUp}>
+        <div>
           <Input
             label="Email"
             icon={EnvelopeIcon}
@@ -122,9 +114,9 @@ const Login = () => {
             onChange={handleChange}
             error={fieldErrors.email}
           />
-        </Motion.div>
+        </div>
 
-        <Motion.div variants={fadeUp}>
+        <div>
           <Input
             label="Password"
             icon={LockClosedIcon}
@@ -137,22 +129,22 @@ const Login = () => {
             onChange={handleChange}
             error={fieldErrors.password}
           />
-        </Motion.div>
+        </div>
 
-        <Motion.div variants={fadeUp} className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <Checkbox label="Remember me" name="remember" checked={remember} onChange={setRemember} />
           {/* No forgot-password API on the server yet — placeholder, not wired. */}
           <span aria-disabled="true" className="inline-flex min-h-11 shrink-0 cursor-not-allowed items-center text-sm font-medium text-slate-500" title="Password reset is coming soon">
             Forgot password? <span className="ml-1 text-xs">(soon)</span>
           </span>
-        </Motion.div>
+        </div>
 
-        <Motion.div variants={fadeUp}>
+        <div>
           <Button type="submit" loading={submitting && !success} disabled={success} showArrow={!success}>
             {success ? "Welcome back ✓" : submitting ? "Signing in…" : "Sign in"}
           </Button>
-        </Motion.div>
-      </Motion.form>
+        </div>
+      </form>
     </AuthFormSheet>
   );
 };

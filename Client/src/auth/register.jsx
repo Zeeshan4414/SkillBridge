@@ -15,7 +15,7 @@ import { AuthFooterLink, AuthFormSheet } from "./authLayout";
 import { useAuthStage } from "./auth-stage";
 import Button from "../components/ui/button";
 import Input from "../components/ui/input";
-import { fadeUp, staggerContainer, SPRING } from "../lib/motion";
+import { SPRING } from "../lib/motion";
 
 import { EMAIL_PATTERN, registerProgress } from "./bridge-progress";
 
@@ -121,14 +121,7 @@ const Register = () => {
       subtitle="Join SkillBridge and start building with a mentor by your side."
       footer={<AuthFooterLink text="Already have an account?" to="/login" linkText="Sign in" />}
     >
-      <Motion.form
-        onSubmit={handleSubmit}
-        noValidate
-        variants={staggerContainer}
-        initial="hidden"
-        animate="show"
-        className="space-y-4 sm:space-y-5"
-      >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
         <AnimatePresence initial={false}>
           {error && (
             <Motion.div
@@ -147,7 +140,7 @@ const Register = () => {
           )}
         </AnimatePresence>
 
-        <Motion.fieldset variants={fadeUp}>
+        <fieldset>
           <legend className="mb-1 text-sm font-medium text-slate-700">I am joining as a</legend>
           <p className="mb-2 text-xs text-slate-500">Saved on this device until mentor accounts launch.</p>
           <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
@@ -186,9 +179,9 @@ const Register = () => {
               );
             })}
           </div>
-        </Motion.fieldset>
+        </fieldset>
 
-        <Motion.div variants={fadeUp}>
+        <div>
           <Input
             label="Full name"
             icon={UserIcon}
@@ -200,9 +193,9 @@ const Register = () => {
             onChange={handleChange}
             error={fieldErrors.name}
           />
-        </Motion.div>
+        </div>
 
-        <Motion.div variants={fadeUp}>
+        <div>
           <Input
             label="Email"
             icon={EnvelopeIcon}
@@ -214,9 +207,9 @@ const Register = () => {
             onChange={handleChange}
             error={fieldErrors.email}
           />
-        </Motion.div>
+        </div>
 
-        <Motion.div variants={fadeUp}>
+        <div>
           <Input
             label="Password"
             icon={LockClosedIcon}
@@ -256,18 +249,18 @@ const Register = () => {
               </Motion.div>
             )}
           </AnimatePresence>
-        </Motion.div>
+        </div>
 
-        <Motion.div variants={fadeUp}>
+        <div>
           <Button type="submit" loading={submitting && !success} disabled={success} showArrow={!success}>
             {success ? "Account created ✓" : submitting ? "Creating account…" : "Create account"}
           </Button>
-        </Motion.div>
+        </div>
 
-        <Motion.p variants={fadeUp} className="text-center text-xs leading-relaxed text-slate-500">
+        <p className="text-center text-xs leading-relaxed text-slate-500">
           Use a password you do not reuse elsewhere.
-        </Motion.p>
-      </Motion.form>
+        </p>
+      </form>
     </AuthFormSheet>
   );
 };

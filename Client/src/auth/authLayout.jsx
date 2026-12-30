@@ -54,9 +54,9 @@ export default function AuthLayout() {
           <div aria-hidden="true" className="sb-dot-drift absolute -inset-8 opacity-40" />
 
           <Motion.div
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: EASE_OUT }}
+            transition={{ duration: 0.42, ease: EASE_OUT }}
             className="relative z-10"
           >
             <Logo size={44} animated withWordmark onDark />
@@ -80,15 +80,15 @@ export default function AuthLayout() {
               variants={fadeUp}
               initial="hidden"
               animate="show"
-              transition={{ delay: 0.25 }}
+              transition={{ delay: 0.18 }}
               className="mt-4 hidden max-w-md text-lg leading-relaxed text-slate-300 lg:block"
             >
               {stage.stageSubline}
             </Motion.p>
 
             <Motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, type: "spring", stiffness: 140, damping: 20 }}
               className="mt-3 sm:mt-6 lg:mt-10"
             >
