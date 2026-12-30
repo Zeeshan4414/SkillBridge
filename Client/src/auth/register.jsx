@@ -91,7 +91,7 @@ const Register = () => {
       await instance.post("/auth/register", { name: form.name.trim(), email: form.email.trim(), password: form.password });
       localStorage.setItem("accountType", accountType);
       setSuccess(true);
-      redirectTimer.current = setTimeout(() => navigate("/login"), 550);
+      redirectTimer.current = setTimeout(() => navigate("/login"), 700);
     } catch (err) {
       const message = err.response?.data?.message;
       setError(

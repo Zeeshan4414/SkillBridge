@@ -55,7 +55,7 @@ const Login = () => {
       localStorage.setItem("role", res.data.user.role);
       localStorage.setItem("name", res.data.user.name);
       setSuccess(true);
-      redirectTimer.current = setTimeout(() => navigate("/dashboard"), 550);
+      redirectTimer.current = setTimeout(() => navigate("/dashboard"), 700);
     } catch (err) {
       const message = err.response?.data?.message;
       setError(
