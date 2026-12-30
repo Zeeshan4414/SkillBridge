@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion as Motion } from "motion/react";
 import {
@@ -56,6 +56,8 @@ const Register = () => {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
+  const redirectTimer = useRef(null);
+  useEffect(() => () => clearTimeout(redirectTimer.current), []);
   const strength = passwordStrength(form.password);
 
   const handleChange = (e) => {
@@ -71,19 +73,24 @@ const Register = () => {
     if (!form.password) errors.password = "Password is required";
     else if (form.password.length < 8) errors.password = "Use at least 8 characters";
     setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting || !validate()) return;
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
+      e.currentTarget.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
+      return;
+    }
+    if (submitting || success) return;
     setError("");
     setSubmitting(true);
     try {
-      await instance.post("/auth/register", form);
+      await instance.post("/auth/register", { name: form.name.trim(), email: form.email.trim(), password: form.password });
       localStorage.setItem("accountType", accountType);
       setSuccess(true);
-      setTimeout(() => navigate("/login"), 550);
+      redirectTimer.current = setTimeout(() => navigate("/login"), 550);
     } catch (err) {
       const message = err.response?.data?.message;
       setError(
@@ -114,7 +121,7 @@ const Register = () => {
         variants={staggerContainer}
         initial="hidden"
         animate="show"
-        className="space-y-5"
+        className="space-y-4 sm:space-y-5"
       >
         <AnimatePresence initial={false}>
           {error && (
@@ -135,7 +142,8 @@ const Register = () => {
         </AnimatePresence>
 
         <Motion.fieldset variants={fadeUp}>
-          <legend className="mb-2 text-sm font-medium text-slate-700">I am joining as a</legend>
+          <legend className="mb-1 text-sm font-medium text-slate-700">I am joining as a</legend>
+          <p className="mb-2 text-xs text-slate-500">Saved on this device until mentor accounts launch.</p>
           <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
             {ACCOUNT_TYPES.map(({ value, label, hint, icon }) => {
               const RoleIcon = icon;
@@ -245,13 +253,13 @@ const Register = () => {
         </Motion.div>
 
         <Motion.div variants={fadeUp}>
-          <Button type="submit" loading={submitting}>
-            {submitting ? "Creating account…" : "Create account"}
+          <Button type="submit" loading={submitting && !success} disabled={success} showArrow={!success}>
+            {success ? "Account created ✓" : submitting ? "Creating account…" : "Create account"}
           </Button>
         </Motion.div>
 
-        <Motion.p variants={fadeUp} className="text-center text-xs leading-relaxed text-slate-400">
-          By creating an account you agree to our Terms of Service and Privacy Policy.
+        <Motion.p variants={fadeUp} className="text-center text-xs leading-relaxed text-slate-500">
+          Use a password you do not reuse elsewhere.
         </Motion.p>
       </Motion.form>
     </AuthLayout>

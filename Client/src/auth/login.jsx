@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion as Motion } from "motion/react";
 import { EnvelopeIcon, ExclamationCircleIcon, LockClosedIcon } from "@heroicons/react/24/outline";
@@ -18,8 +18,11 @@ const Login = () => {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   // UI only for now — token storage is unchanged either way.
-  const [remember, setRemember] = useState(false);
+  // Stored on this device only; token storage is unchanged either way.
+  const [remember, setRemember] = useState(() => localStorage.getItem("rememberMe") === "1");
   const navigate = useNavigate();
+  const redirectTimer = useRef(null);
+  useEffect(() => () => clearTimeout(redirectTimer.current), []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -32,21 +35,27 @@ const Login = () => {
     else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "Enter a valid email address";
     if (!form.password) errors.password = "Password is required";
     setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting || !validate()) return;
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
+      e.currentTarget.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
+      return;
+    }
+    if (submitting || success) return;
     setError("");
     setSubmitting(true);
     try {
-      const res = await axios.post("/auth/login", form);
+      const res = await axios.post("/auth/login", { email: form.email.trim(), password: form.password });
+      localStorage.setItem("rememberMe", remember ? "1" : "0");
       localStorage.setItem("token", res.data.accessToken);
       localStorage.setItem("role", res.data.user.role);
       localStorage.setItem("name", res.data.user.name);
       setSuccess(true);
-      setTimeout(() => navigate("/dashboard"), 550);
+      redirectTimer.current = setTimeout(() => navigate("/dashboard"), 550);
     } catch (err) {
       const message = err.response?.data?.message;
       setError(
@@ -77,7 +86,7 @@ const Login = () => {
         variants={staggerContainer}
         initial="hidden"
         animate="show"
-        className="space-y-5"
+        className="space-y-4 sm:space-y-5"
       >
         <AnimatePresence initial={false}>
           {error && (
@@ -129,14 +138,14 @@ const Login = () => {
         <Motion.div variants={fadeUp} className="flex items-center justify-between gap-4">
           <Checkbox label="Remember me" name="remember" checked={remember} onChange={setRemember} />
           {/* No forgot-password API on the server yet — placeholder, not wired. */}
-          <span className="shrink-0 cursor-not-allowed text-sm font-medium text-slate-500" title="Password reset is coming soon">
-            Forgot password?
+          <span aria-disabled="true" className="inline-flex min-h-11 shrink-0 cursor-not-allowed items-center text-sm font-medium text-slate-500" title="Password reset is coming soon">
+            Forgot password? <span className="ml-1 text-xs">(soon)</span>
           </span>
         </Motion.div>
 
         <Motion.div variants={fadeUp}>
-          <Button type="submit" loading={submitting}>
-            {submitting ? "Signing in…" : "Sign in"}
+          <Button type="submit" loading={submitting && !success} disabled={success} showArrow={!success}>
+            {success ? "Welcome back ✓" : submitting ? "Signing in…" : "Sign in"}
           </Button>
         </Motion.div>
       </Motion.form>
