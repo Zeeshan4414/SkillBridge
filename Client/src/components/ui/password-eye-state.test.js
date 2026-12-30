@@ -2,15 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EYE_VISUALS, getPasswordEyeState } from "./password-eye-state.js";
 
-test("hidden password is always the closed eye with slash", () => {
+test("hidden password is always the closed eyelid, no slash", () => {
   assert.equal(getPasswordEyeState({ show: false }), "closed");
-  assert.equal(EYE_VISUALS.closed.slash, 1);
+  assert.equal(EYE_VISUALS.closed.lid, "closed");
+  assert.equal("slash" in EYE_VISUALS.closed, false);
   assert.equal(EYE_VISUALS.closed.pupilOpacity, 0);
 });
 
-test("shown password is always the open eye without slash", () => {
+test("shown password is always the open eyelid", () => {
   assert.equal(getPasswordEyeState({ show: true }), "open");
-  assert.equal(EYE_VISUALS.open.slash, 0);
+  assert.equal(EYE_VISUALS.open.lid, "open");
   assert.equal(EYE_VISUALS.open.pupilOpacity, 1);
   assert.equal(EYE_VISUALS.open.pupilScaleY, 1);
 });
@@ -19,7 +20,7 @@ test("success overrides both and shows the check", () => {
   assert.equal(getPasswordEyeState({ show: false, success: true }), "success");
   assert.equal(getPasswordEyeState({ show: true, success: true }), "success");
   assert.equal(EYE_VISUALS.success.check, 1);
-  assert.equal(EYE_VISUALS.success.slash, 0);
+  assert.equal(EYE_VISUALS.success.lid, "open");
 });
 
 test("toggling is reversible with no stuck state", () => {

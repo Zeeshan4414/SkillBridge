@@ -4,9 +4,9 @@ import { EYE_VISUALS, getPasswordEyeState } from "./password-eye-state.js";
 
 // Professional password eye with exactly two resting states, driven
 // only by `show` (see password-eye-state.js):
-//   hidden -> lid closed top-down + slash drawn
-//   shown  -> lid open, pupil visible, slash removed
-// No eyebrow, no blink timer, no focus dependence, so it can never
+//   hidden -> eyelid closed (curved lid line, no slash/cross)
+//   shown  -> eyelid open, pupil visible
+// No eyebrow, no glow, no blink timer, no focus dependence, so it can never
 // get stuck open or closed. Success briefly swaps the pupil for a
 // drawn check. All paths share the same command structure, so the
 // eyelid morph is a clean interpolation.
@@ -27,12 +27,15 @@ function AnimatedEye({ show, success, reduce }) {
         </clipPath>
       </defs>
 
-      {/* eye outline */}
-      <path
-        d="M2 12 Q12 4.5 22 12 Q12 19.5 2 12 Z"
+      {/* eyelid outline: morphs open almond <-> closed curved lid */}
+      <Motion.path
         stroke="currentColor"
         strokeWidth="1.7"
+        strokeLinecap="round"
         strokeLinejoin="round"
+        initial={false}
+        animate={{ d: visual.eyeD }}
+        transition={transition}
       />
 
       <g clipPath={`url(#${clip})`}>
@@ -58,27 +61,7 @@ function AnimatedEye({ show, success, reduce }) {
           animate={{ pathLength: visual.check, opacity: visual.check }}
           transition={transition}
         />
-
-        {/* eyelid: lower edge travels top-down like a real eye */}
-        <Motion.path
-          fill="currentColor"
-          opacity="0.14"
-          initial={false}
-          animate={{ d: visual.lidD }}
-          transition={transition}
-        />
       </g>
-
-      {/* slash: drawn only while the password is hidden */}
-      <Motion.path
-        d="M4.5 4.5 L19.5 19.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        initial={false}
-        animate={{ pathLength: visual.slash, opacity: visual.slash }}
-        transition={transition}
-      />
     </svg>
   );
 }
