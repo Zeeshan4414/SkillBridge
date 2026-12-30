@@ -1,97 +1,155 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from '../api/axios';
-import { EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon } from '@heroicons/react/24/solid';
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion as Motion } from "motion/react";
+import { EnvelopeIcon, ExclamationCircleIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import axios from "../api/axios";
+import { AuthFooterLink, AuthFormSheet } from "./authLayout";
+import { useAuthStage } from "./auth-stage";
+import Button from "../components/ui/button";
+import Checkbox from "../components/ui/checkbox";
+import Input from "../components/ui/input";
+
+import { EMAIL_PATTERN, loginProgress } from "./bridge-progress";
 
 const Login = () => {
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [showPassword, setShowPassword] = useState(false); // 👁️ toggle
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitCount, setSubmitCount] = useState(0);
+  const [success, setSuccess] = useState(false);
+  // UI only for now — token storage is unchanged either way.
+  // Stored on this device only; token storage is unchanged either way.
+  const [remember, setRemember] = useState(() => localStorage.getItem("rememberMe") === "1");
   const navigate = useNavigate();
+  const redirectTimer = useRef(null);
+  useEffect(() => () => clearTimeout(redirectTimer.current), []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }));
+  };
+
+  const validate = () => {
+    const errors = {};
+    if (!form.email.trim()) errors.email = "Email is required";
+    else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "Enter a valid email address";
+    if (!form.password) errors.password = "Password is required";
+    setFieldErrors(errors);
+    return errors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setSubmitCount((n) => n + 1);
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
+      e.currentTarget.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
+      return;
+    }
+    if (submitting || success) return;
+    setError("");
+    setSubmitting(true);
     try {
-      const res = await axios.post('/auth/login', form);
-      localStorage.setItem('token', res.data.accessToken);
-      localStorage.setItem('role', res.data.user.role);
-      localStorage.setItem('name', res.data.user.name);
-      
-      console.log(res.data.user.role, res.data.accessToken, res.data.user.name);
-      navigate('/dashboard');
+      const res = await axios.post("/auth/login", { email: form.email.trim(), password: form.password });
+      localStorage.setItem("rememberMe", remember ? "1" : "0");
+      localStorage.setItem("token", res.data.accessToken);
+      localStorage.setItem("role", res.data.user.role);
+      localStorage.setItem("name", res.data.user.name);
+      setSuccess(true);
+      redirectTimer.current = setTimeout(() => navigate("/dashboard"), 700);
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      const message = err.response?.data?.message;
+      setError(
+        Array.isArray(message)
+          ? message.join(". ")
+          : message || (err.response ? "Login failed. Please try again." : "Network error. Check your connection and try again."),
+      );
+      setSubmitting(false);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-100 to-blue-200 flex items-center justify-center">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white shadow-xl rounded-lg p-8 w-full max-w-md animate-fade-in"
-      >
-        <h2 className="text-2xl font-bold text-center mb-6 text-blue-700">Welcome Back</h2>
-        {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
+  useAuthStage({
+    headlineBefore: "Learn by",
+    headlineAccent: "building.",
+    stageSubline:
+      "Pick up your project where you left it — your mentor, goals and milestones are waiting on the other side.",
+    progress: loginProgress(form, success),
+    farLabel: "Your workspace",
+    success,
+  });
 
-        <div className="relative mb-4">
-          <EnvelopeIcon className="h-5 w-5 text-gray-400 absolute left-3 top-3" />
-          <input
+  return (
+    <AuthFormSheet
+      title="Welcome back"
+      subtitle="Sign in to continue to your SkillBridge workspace."
+      footer={<AuthFooterLink text="Don't have an account?" to="/register" linkText="Create account" />}
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
+        <AnimatePresence initial={false}>
+          {error && (
+            <Motion.div
+              role="alert"
+              initial={{ opacity: 0, height: 0, y: -6 }}
+              animate={{ opacity: 1, height: "auto", y: 0 }}
+              exit={{ opacity: 0, height: 0, y: -6 }}
+              transition={{ duration: 0.28 }}
+              className="overflow-hidden"
+            >
+              <p className="flex items-start gap-2.5 rounded-field border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <ExclamationCircleIcon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
+                {error}
+              </p>
+            </Motion.div>
+          )}
+        </AnimatePresence>
+
+        <div>
+          <Input
+            label="Email"
+            icon={EnvelopeIcon}
             type="email"
             name="email"
-            placeholder="Email"
+            placeholder="you@example.com"
+            autoComplete="email"
             value={form.email}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
-            required
+            error={fieldErrors.email}
+            errorKey={submitCount}
           />
         </div>
 
-        <div className="relative mb-6">
-          <LockClosedIcon className="h-5 w-5 text-gray-400 absolute left-3 top-3" />
-          <input
-            type={showPassword ? 'text' : 'password'}
+        <div>
+          <Input
+            label="Password"
+            icon={LockClosedIcon}
+            type="password"
+            success={success}
             name="password"
-            placeholder="Password"
+            placeholder="Your password"
+            autoComplete="current-password"
             value={form.password}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
-            required
+            error={fieldErrors.password}
+            errorKey={submitCount}
           />
-          <span
-            className="absolute right-3 top-3 cursor-pointer"
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? (
-              <EyeSlashIcon className="h-5 w-5 text-gray-400" />
-            ) : (
-              <EyeIcon className="h-5 w-5 text-gray-400" />
-            )}
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+          <Checkbox label="Remember me" name="remember" checked={remember} onChange={setRemember} />
+          {/* No forgot-password API on the server yet — placeholder, not wired. */}
+          <span aria-disabled="true" className="inline-flex min-h-11 shrink-0 cursor-not-allowed items-center text-sm font-medium text-slate-500" title="Password reset is coming soon">
+            Forgot password? <span className="ml-1 text-xs">(soon)</span>
           </span>
         </div>
 
-        <button
-          type="submit"
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition duration-300"
-        >
-          Login
-        </button>
-
-        <p className="mt-4 text-sm text-center text-gray-500">
-          Don't have an account?{' '}
-          <span
-            className="text-blue-600 hover:underline cursor-pointer"
-            onClick={() => navigate('/register')}
-          >
-            Register
-          </span>
-        </p>
+        <div>
+          <Button type="submit" loading={submitting && !success} disabled={success} showArrow={!success}>
+            {success ? "Welcome back ✓" : submitting ? "Signing in…" : "Sign in"}
+          </Button>
+        </div>
       </form>
-    </div>
+    </AuthFormSheet>
   );
 };
 

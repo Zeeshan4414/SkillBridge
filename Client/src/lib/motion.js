@@ -1,41 +1,42 @@
-// Shared motion tokens — visible amplitude, short durations.
-// Entrances travel 24-40px with scale + blur so animation actually reads;
-// micro-interactions stay 100-200ms. Transform/opacity only.
+// Shared motion tokens — one language across auth.
+// Durations: micro 0.18s, standard 0.28s, entrance 0.42s.
+// Springs: soft (layout/bridge travel), snappy (controls).
+// Transform/opacity only; entrances settle within ~600ms.
 export const EASE_OUT = [0.22, 1, 0.36, 1];
 
-export const SPRING = { type: "spring", stiffness: 340, damping: 30 };
-export const SPRING_SOFT = { type: "spring", stiffness: 220, damping: 26 };
+export const DURATION = { micro: 0.18, standard: 0.28, entrance: 0.42 };
 
+export const SPRING_SOFT = { type: "spring", stiffness: 140, damping: 20 };
+export const SPRING_SNAPPY = { type: "spring", stiffness: 380, damping: 28 };
+// Back-compat alias for control springs.
+export const SPRING = SPRING_SNAPPY;
+
+// No blur, travel <=16px: nested filter layers were the expensive
+// part of the old entrance and read as mush, not choreography.
 export const fadeUp = {
-  hidden: { opacity: 0, y: 32, scale: 0.97, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 16 },
   show: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.5, ease: EASE_OUT },
+    transition: { duration: DURATION.entrance, ease: EASE_OUT },
   },
 };
 
 export const staggerContainer = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.04, delayChildren: 0.02 } },
 };
 
 export const pageTransition = {
-  initial: { opacity: 0, y: 24, scale: 0.99, filter: "blur(4px)" },
+  initial: { opacity: 0, y: 16 },
   animate: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.32, ease: EASE_OUT },
+    transition: { duration: DURATION.standard, ease: EASE_OUT },
   },
   exit: {
     opacity: 0,
-    y: -14,
-    scale: 0.995,
-    filter: "blur(4px)",
-    transition: { duration: 0.16, ease: "easeIn" },
+    y: -8,
+    transition: { duration: DURATION.micro, ease: "easeIn" },
   },
 };

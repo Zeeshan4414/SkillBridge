@@ -1,92 +1,179 @@
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
 
-/* :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-accent-400: #22d3ee;
+  --color-accent-500: #06b6d4;
+  --color-accent-600: #0891b2;
+  --color-ink-900: #0b1020;
+  --color-ink-800: #121830;
+  --color-ink-700: #1b2342;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  --radius-card: 1.25rem;
+  --radius-field: 0.875rem;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  --shadow-card: 0 20px 50px -20px rgb(11 16 32 / 0.35);
+  --shadow-glow: 0 12px 40px -8px rgb(124 58 237 / 0.55);
+}
+
+html {
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  background: var(--color-ink-900);
+  color: #0f172a;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
+/* ---- Continuous ambient loops -------------------------------------------
+   Every sb-* loop below is infinite and transform/opacity only, so the
+   page keeps visibly moving after entrances finish. They must live on
+   elements Motion does not also transform (Motion writes inline transform
+   and would fight the CSS animation); nest a plain div when both needed. */
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
-} */
-
-/* Aurora ambient background (transform/opacity only) */
+/* Aurora ambient background: large px travel + opacity breathing so the
+   drift is clearly visible even through the heavy blur. */
 @keyframes sb-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(6%, -8%) scale(1.15); }
-  100% { transform: translate(-5%, 6%) scale(0.95); }
+  0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+  50% { transform: translate(48px, -36px) scale(1.14); opacity: 1; }
+  100% { transform: translate(-36px, 40px) scale(0.96); opacity: 0.72; }
 }
-.sb-aurora-orb { animation: sb-drift 16s ease-in-out infinite alternate; will-change: transform; }
-.sb-aurora-orb-slow { animation-duration: 22s; animation-delay: -8s; }
+.sb-aurora-orb { animation: sb-drift 12s ease-in-out infinite alternate; will-change: transform, opacity; }
+.sb-aurora-orb-slow { animation-duration: 16s; animation-delay: -5s; }
+.sb-aurora-orb-rev { animation-direction: alternate-reverse; animation-delay: -3s; }
 
+/* Idle float for glass cards: vertical bob + slight sway/tilt, never stops. */
 @keyframes sb-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(3px, -9px) rotate(0.8deg); }
+  66% { transform: translate(-3px, -13px) rotate(-0.7deg); }
 }
-.sb-float { animation: sb-float 6s ease-in-out infinite; }
+.sb-float { animation: sb-float 5s ease-in-out infinite; will-change: transform; }
+.sb-float-slow { animation-duration: 6.5s; animation-delay: -2.5s; }
+.sb-float-fast { animation-duration: 4.2s; animation-delay: -1.2s; }
+
+/* Pulsing glow halo */
+@keyframes sb-pulse-glow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.28); }
+}
+.sb-pulse-glow { animation: sb-pulse-glow 3.2s ease-in-out infinite; will-change: transform, opacity; }
+
+/* Animated gradient sweep for primary buttons */
+@keyframes sb-gradient-pan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.sb-btn-gradient {
+  background-size: 220% 220%;
+  animation: sb-gradient-pan 3s ease infinite;
+}
+
+/* Same pan for gradient headline / wordmark text (bg-clip-text) */
+.sb-text-gradient {
+  background-size: 220% 220%;
+  animation: sb-gradient-pan 4s ease infinite;
+}
+
+/* Premium button: only the shadow transitions here; lift + arrow
+   are the two motions (see button.jsx). */
+.sb-btn-premium {
+  transition: box-shadow 0.28s ease;
+}
+
+/* Expanding pulse ring (logo node, icon badges). For SVG circles add
+   transform-box: fill-box; transform-origin: center; inline. */
+@keyframes sb-node-pulse {
+  0% { transform: scale(0.55); opacity: 0.85; }
+  70% { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.sb-node-pulse { animation: sb-node-pulse 2.2s ease-out infinite; will-change: transform, opacity; }
+
+/* Drifting background grid: oversized layer translated one cell per loop,
+   seamless because the pattern repeats every 44px. */
+@keyframes sb-grid-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(44px, 44px); }
+}
+.sb-grid-drift {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+  animation: sb-grid-drift 2.8s linear infinite;
+  will-change: transform;
+}
+.sb-grid-drift-light {
+  background-image:
+    linear-gradient(to right, rgb(124 58 237 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(124 58 237 / 0.07) 1px, transparent 1px);
+}
+
+/* Mobile: keep loops alive but lighter — slower orbs, smaller bob. The
+   brand panel is hidden below lg, so form-panel loops carry the motion. */
+@media (max-width: 1023px) {
+  .sb-aurora-orb { animation-duration: 15s; }
+  .sb-aurora-orb-slow { animation-duration: 19s; }
+  .sb-grid-drift { animation-duration: 4.5s; }
+}
+
+/* Grain overlay for aurora panels */
+.sb-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+
+/* Custom password masking (see components/ui/input.jsx): the native
+   password glyphs/caret/selection are transparent and an overlay
+   draws animated dots instead. Placeholder and autofill must not
+   inherit the transparency. */
+.sb-masked-input { -webkit-text-fill-color: transparent; }
+.sb-masked-input::placeholder {
+  color: rgb(100 116 139);
+  -webkit-text-fill-color: rgb(100 116 139);
+}
+.sb-masked-input::selection { background: transparent; }
+.sb-masked-input:-webkit-autofill {
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+  box-shadow: 0 0 0 1000px white inset;
+}
+@keyframes sb-caret-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.sb-caret { animation: sb-caret-blink 1.1s step-end infinite; }
+
+/* Button arrow: shaft extends + head glides on hover/focus only. */
+.sb-arrow-shaft {
+  transform-origin: 2px 12px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sb-arrow-head { transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.group:hover .sb-arrow-shaft, .group:focus-visible .sb-arrow-shaft { transform: scaleX(1.55); }
+.group:hover .sb-arrow-head, .group:focus-visible .sb-arrow-head { transform: translateX(6px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-aurora-orb, .sb-float { animation: none; }
+  .sb-aurora-orb, .sb-float, .sb-pulse-glow, .sb-btn-gradient,
+  .sb-text-gradient, .sb-node-pulse, .sb-grid-drift,
+  .sb-caret { animation: none; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
