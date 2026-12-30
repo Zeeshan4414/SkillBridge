@@ -30,9 +30,9 @@ export default function AuthLayout({
         <div aria-hidden="true" className="sb-dot-drift absolute -inset-8 opacity-40" />
 
         <Motion.div
-          initial={{ opacity: 0, y: -24 }}
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10"
         >
           <Logo size={44} animated withWordmark onDark />
@@ -41,25 +41,25 @@ export default function AuthLayout({
         <div className="relative z-10 mt-4 sm:mt-8 lg:mt-0">
           {/* Decorative stage headline: the form <h1> is the page heading. */}
           <p className="max-w-xl text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
-            <TextReveal text={headlineBefore} delay={0.1} />{" "}
+            <TextReveal text={headlineBefore} delay={0.02} />{" "}
             <span className="bg-gradient-to-r from-brand-300 via-fuchsia-300 to-accent-400 bg-clip-text italic text-transparent">
-              <TextReveal text={headlineAccent} delay={0.35} />
+              <TextReveal text={headlineAccent} delay={0.12} />
             </span>
           </p>
           <Motion.p
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            transition={{ delay: 0.7 }}
+            transition={{ delay: 0.25 }}
             className="mt-4 hidden max-w-md text-lg leading-relaxed text-slate-300 lg:block"
           >
             {stageSubline}
           </Motion.p>
 
           <Motion.div
-            initial={{ opacity: 0, y: 32, scale: 0.96 }}
+            initial={{ opacity: 0, y: 20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.45, type: "spring", stiffness: 120, damping: 18 }}
+            transition={{ delay: 0.15, type: "spring", stiffness: 140, damping: 20 }}
             className="mt-3 sm:mt-6 lg:mt-10"
           >
             <BridgeScene progress={progress} farLabel={farLabel} success={success} />
@@ -74,7 +74,7 @@ export default function AuthLayout({
       {/* Form sheet */}
       <main className="relative z-10 -mt-6 flex items-start justify-center px-4 pb-8 sm:-mt-10 sm:px-8 sm:pb-10 lg:mt-0 lg:items-center lg:px-10 lg:py-10">
         <Motion.div
-          initial={{ opacity: 0, x: direction * 64, scale: 0.97, filter: "blur(8px)" }}
+          initial={{ opacity: 0, x: direction * 40, scale: 0.98, filter: "blur(4px)" }}
           animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }}
           transition={{ type: "spring", stiffness: 150, damping: 20 }}
           className="w-full max-w-md rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_32px_80px_-24px_rgba(11,16,38,0.35)] sm:p-8 lg:-ml-24"

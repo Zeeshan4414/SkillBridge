@@ -73,7 +73,7 @@ export default function Logo({
             fill="none"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 1.05, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
+            transition={{ duration: 0.6, delay: 0.05, ease: [0.65, 0, 0.35, 1] }}
           />
         ) : (
           <path
@@ -101,7 +101,7 @@ export default function Logo({
           <Motion.g
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 1.05, type: "spring", stiffness: 420, damping: 15 }}
+            transition={{ delay: 0.6, type: "spring", stiffness: 420, damping: 15 }}
             style={{ originX: "32px", originY: "32.5px" }}
           >
             <circle cx="32" cy="32.5" r="4.4" fill="#ffffff" />
@@ -122,7 +122,7 @@ export default function Logo({
           }`}
         >
           Skill
-          <span className="sb-text-gradient bg-gradient-to-r from-brand-500 via-fuchsia-500 to-accent-500 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-brand-500 to-accent-500 bg-clip-text text-transparent">
             Bridge
           </span>
         </span>
