@@ -1,97 +1,140 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from '../api/axios';
-import { EnvelopeIcon, EyeIcon, EyeSlashIcon, LockClosedIcon } from '@heroicons/react/24/solid';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AnimatePresence, motion as Motion } from "motion/react";
+import { EnvelopeIcon, ExclamationCircleIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import axios from "../api/axios";
+import AuthLayout, { AuthFooterLink } from "./authLayout";
+import Button from "../components/ui/button";
+import Input from "../components/ui/input";
+import { fadeUp, staggerContainer } from "../lib/motion";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Login = () => {
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [showPassword, setShowPassword] = useState(false); // 👁️ toggle
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }));
+  };
+
+  const validate = () => {
+    const errors = {};
+    if (!form.email.trim()) errors.email = "Email is required";
+    else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "Enter a valid email address";
+    if (!form.password) errors.password = "Password is required";
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    if (submitting || !validate()) return;
+    setError("");
+    setSubmitting(true);
     try {
-      const res = await axios.post('/auth/login', form);
-      localStorage.setItem('token', res.data.accessToken);
-      localStorage.setItem('role', res.data.user.role);
-      localStorage.setItem('name', res.data.user.name);
-      
-      console.log(res.data.user.role, res.data.accessToken, res.data.user.name);
-      navigate('/dashboard');
+      const res = await axios.post("/auth/login", form);
+      localStorage.setItem("token", res.data.accessToken);
+      localStorage.setItem("role", res.data.user.role);
+      localStorage.setItem("name", res.data.user.name);
+      navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      const message = err.response?.data?.message;
+      setError(
+        Array.isArray(message)
+          ? message.join(". ")
+          : message || (err.response ? "Login failed. Please try again." : "Network error. Check your connection and try again."),
+      );
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-100 to-blue-200 flex items-center justify-center">
-      <form
+    <AuthLayout
+      direction={-1}
+      title="Welcome back"
+      subtitle="Sign in to continue to your SkillBridge workspace."
+      footer={<AuthFooterLink text="Don't have an account?" to="/register" linkText="Create account" />}
+    >
+      <Motion.form
         onSubmit={handleSubmit}
-        className="bg-white shadow-xl rounded-lg p-8 w-full max-w-md animate-fade-in"
+        noValidate
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+        className="space-y-5"
       >
-        <h2 className="text-2xl font-bold text-center mb-6 text-blue-700">Welcome Back</h2>
-        {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
+        <AnimatePresence initial={false}>
+          {error && (
+            <Motion.div
+              role="alert"
+              initial={{ opacity: 0, height: 0, y: -6 }}
+              animate={{ opacity: 1, height: "auto", y: 0 }}
+              exit={{ opacity: 0, height: 0, y: -6 }}
+              transition={{ duration: 0.25 }}
+              className="overflow-hidden"
+            >
+              <p className="flex items-start gap-2.5 rounded-field border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <ExclamationCircleIcon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
+                {error}
+              </p>
+            </Motion.div>
+          )}
+        </AnimatePresence>
 
-        <div className="relative mb-4">
-          <EnvelopeIcon className="h-5 w-5 text-gray-400 absolute left-3 top-3" />
-          <input
+        <Motion.div variants={fadeUp}>
+          <Input
+            label="Email"
+            icon={EnvelopeIcon}
             type="email"
             name="email"
-            placeholder="Email"
+            placeholder="you@example.com"
+            autoComplete="email"
             value={form.email}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
-            required
+            error={fieldErrors.email}
           />
-        </div>
+        </Motion.div>
 
-        <div className="relative mb-6">
-          <LockClosedIcon className="h-5 w-5 text-gray-400 absolute left-3 top-3" />
-          <input
-            type={showPassword ? 'text' : 'password'}
+        <Motion.div variants={fadeUp}>
+          <Input
+            label="Password"
+            icon={LockClosedIcon}
+            type="password"
             name="password"
-            placeholder="Password"
+            placeholder="Your password"
+            autoComplete="current-password"
             value={form.password}
             onChange={handleChange}
-            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
-            required
+            error={fieldErrors.password}
           />
-          <span
-            className="absolute right-3 top-3 cursor-pointer"
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? (
-              <EyeSlashIcon className="h-5 w-5 text-gray-400" />
-            ) : (
-              <EyeIcon className="h-5 w-5 text-gray-400" />
-            )}
-          </span>
-        </div>
+        </Motion.div>
 
-        <button
-          type="submit"
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition duration-300"
-        >
-          Login
-        </button>
-
-        <p className="mt-4 text-sm text-center text-gray-500">
-          Don't have an account?{' '}
-          <span
-            className="text-blue-600 hover:underline cursor-pointer"
-            onClick={() => navigate('/register')}
-          >
-            Register
+        <Motion.div variants={fadeUp} className="flex items-center justify-between text-sm">
+          <label className="flex cursor-pointer items-center gap-2 text-slate-600">
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded border-slate-300 accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+            />
+            Remember me
+          </label>
+          {/* No forgot-password API on the server yet — placeholder, not wired. */}
+          <span className="cursor-not-allowed font-medium text-slate-400" title="Password reset is coming soon">
+            Forgot password?
           </span>
-        </p>
-      </form>
-    </div>
+        </Motion.div>
+
+        <Motion.div variants={fadeUp}>
+          <Button type="submit" loading={submitting}>
+            {submitting ? "Signing in…" : "Sign in"}
+          </Button>
+        </Motion.div>
+      </Motion.form>
+    </AuthLayout>
   );
 };
 
