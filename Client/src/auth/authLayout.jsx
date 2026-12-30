@@ -21,6 +21,30 @@ const PARTICLES = [
   { left: "90%", top: "38%", size: 5, delay: "0.2s", color: "bg-accent-400" },
 ];
 
+const MARQUEE_WORDS = ["React", "Node.js", "TypeScript", "NestJS", "MongoDB", "React Native", "Kotlin", "Projects", "Goals", "Mentors"];
+
+// Infinite marquee strip (list duplicated for a seamless -50% loop).
+function Marquee({ className = "", itemClassName = "" }) {
+  const row = (hidden) => (
+    <div aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {MARQUEE_WORDS.map((w) => (
+        <span key={w} className={`flex items-center gap-6 pr-6 text-sm font-semibold ${itemClassName}`}>
+          {w}
+          <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-brand-400 to-accent-400" />
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div aria-hidden="true" className={`sb-marquee sb-marquee-mask overflow-hidden ${className}`}>
+      <div className="sb-marquee-track flex w-max">
+        {row(false)}
+        {row(true)}
+      </div>
+    </div>
+  );
+}
+
 function GlassCard({ className = "", floatClass = "sb-float", depth = 1, delay = 0, mx, my, children }) {
   const x = useTransform(mx, (v) => v * depth * 30);
   const y = useTransform(my, (v) => v * depth * 22);
@@ -31,7 +55,7 @@ function GlassCard({ className = "", floatClass = "sb-float", depth = 1, delay =
         animate={{ opacity: 1, y: 0, scale: 1, rotate: 0, filter: "blur(0px)" }}
         transition={{ delay, type: "spring", stiffness: 160, damping: 17 }}
       >
-        <div className={`${floatClass} rounded-2xl border border-white/30 bg-white/12 p-4 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl`}>
+        <div className={`${floatClass} sb-border-beam rounded-2xl border border-white/30 bg-white/12 p-4 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] backdrop-blur-xl`}>
           {children}
         </div>
       </Motion.div>
@@ -44,18 +68,36 @@ function GlassCard({ className = "", floatClass = "sb-float", depth = 1, delay =
 // direction: -1 login, +1 register — form slides accordingly.
 export default function AuthLayout({ direction = -1, title, subtitle, children, footer }) {
   const panelRef = useRef(null);
+  const formRef = useRef(null);
   const reduce = useReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const smx = useSpring(mx, { stiffness: 90, damping: 16 });
   const smy = useSpring(my, { stiffness: 90, damping: 16 });
 
+  const setSpot = (e, el) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
+    el.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
+  };
+
   const onMove = (e) => {
     if (reduce || !panelRef.current) return;
     const r = panelRef.current.getBoundingClientRect();
     mx.set(((e.clientX - r.left) / r.width - 0.5) * 2);
     my.set(((e.clientY - r.top) / r.height - 0.5) * 2);
+    setSpot(e, panelRef.current);
   };
+
+  const onFormMove = (e) => {
+    if (reduce) return;
+    setSpot(e, formRef.current);
+  };
+
+  // Parallax layers: particles drift against the cards, headline with them.
+  const px = useTransform(smx, (v) => v * -18);
+  const py = useTransform(smy, (v) => v * -14);
 
   return (
     <div className="grid min-h-dvh bg-white lg:grid-cols-[1.05fr_1fr]">
@@ -68,17 +110,20 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
       >
         <div className="sb-aurora-orb absolute -left-32 -top-32 h-[520px] w-[520px] rounded-full bg-brand-600/70 blur-[100px]" />
         <div className="sb-aurora-orb sb-aurora-orb-slow absolute -bottom-40 right-[-10%] h-[560px] w-[560px] rounded-full bg-accent-500/55 blur-[110px]" />
-        <div className="sb-aurora-orb sb-aurora-orb-rev absolute left-[38%] top-[42%] h-[340px] w-[340px] rounded-full bg-fuchsia-500/45 blur-[90px]" />
+        <div className="sb-aurora-orb sb-aurora-orb-rev absolute left-[38%] top-[42%] h-[340px] w-[340px]"><div className="sb-blob h-full w-full bg-fuchsia-500/45 blur-[90px]" /></div>
         {/* continuously drifting grid + twinkling particles */}
         <div aria-hidden="true" className="sb-grid-drift absolute -inset-12" />
-        {PARTICLES.map((p, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className={`sb-twinkle absolute rounded-full ${p.color} shadow-[0_0_12px_2px_rgba(167,139,250,0.8)]`}
-            style={{ left: p.left, top: p.top, width: p.size, height: p.size, animationDelay: p.delay }}
-          />
-        ))}
+        <div aria-hidden="true" className="sb-dot-drift absolute -inset-8 opacity-60" />
+        <div aria-hidden="true" className="sb-spotlight pointer-events-none absolute inset-0" />
+        <Motion.div aria-hidden="true" style={{ x: px, y: py }} className="absolute inset-0">
+          {PARTICLES.map((p, i) => (
+            <span
+              key={i}
+              className={`sb-twinkle absolute rounded-full ${p.color} shadow-[0_0_12px_2px_rgba(167,139,250,0.8)]`}
+              style={{ left: p.left, top: p.top, width: p.size, height: p.size, animationDelay: p.delay }}
+            />
+          ))}
+        </Motion.div>
         <div
           aria-hidden="true"
           className="sb-spin-slow absolute -right-40 top-[8%] h-[460px] w-[460px] rounded-full opacity-35 [background:conic-gradient(from_0deg,transparent_0deg,rgba(167,139,250,0.8)_60deg,transparent_130deg,rgba(34,211,238,0.8)_210deg,transparent_290deg)] [mask:radial-gradient(closest-side,transparent_68%,black_69%,black_78%,transparent_79%)]"
@@ -119,7 +164,7 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
             variants={staggerContainer}
             initial="hidden"
             animate="show"
-            className="flex flex-wrap gap-2.5 text-sm text-slate-200"
+            className="mb-10 flex flex-wrap gap-2.5 text-sm text-slate-200"
           >
             {["Project tracking", "Goal milestones", "Mentor feedback", "Notifications"].map((item, i) => (
               <Motion.li key={item} variants={popIn} whileHover={{ scale: 1.12, y: -3 }}>
@@ -133,6 +178,10 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
               </Motion.li>
             ))}
           </Motion.ul>
+        </div>
+
+        <div className="absolute inset-x-12 bottom-6 z-10">
+          <Marquee itemClassName="text-slate-300/80" />
         </div>
 
         {/* Floating glass product cards */}
@@ -180,13 +229,14 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
       </section>
 
       {/* Form panel */}
-      <main className="relative flex items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
+      <main ref={formRef} onMouseMove={onFormMove} className="relative flex items-center justify-center overflow-hidden px-5 py-10 sm:px-10">
         {/* Ambient loops stay visible on every screen size — on mobile this
             panel is the whole page, so it must keep moving after entrance. */}
         <div aria-hidden="true" className="sb-grid-drift sb-grid-drift-light absolute -inset-12" />
+        <div aria-hidden="true" className="sb-spotlight-light pointer-events-none absolute inset-0" />
         <div aria-hidden="true" className="sb-aurora-orb absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-300/70 blur-[80px] lg:opacity-50" />
         <div aria-hidden="true" className="sb-aurora-orb sb-aurora-orb-slow absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-accent-400/45 blur-[80px] lg:opacity-50" />
-        <div aria-hidden="true" className="sb-aurora-orb sb-aurora-orb-rev absolute left-[55%] top-[38%] h-56 w-56 rounded-full bg-fuchsia-300/40 blur-[70px] lg:opacity-40" />
+        <div aria-hidden="true" className="sb-aurora-orb sb-aurora-orb-rev absolute left-[55%] top-[38%] h-56 w-56 lg:opacity-40"><div className="sb-blob h-full w-full bg-fuchsia-300/40 blur-[70px]" /></div>
         <div
           aria-hidden="true"
           className="sb-spin-slow absolute -right-28 top-[6%] h-72 w-72 rounded-full opacity-30 [background:conic-gradient(from_0deg,transparent_0deg,rgba(139,92,246,0.9)_60deg,transparent_130deg,rgba(34,211,238,0.9)_210deg,transparent_290deg)] [mask:radial-gradient(closest-side,transparent_68%,black_69%,black_78%,transparent_79%)]"
@@ -218,6 +268,7 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
           <div aria-hidden="true" className="sb-btn-gradient relative mt-4 h-1.5 w-28 overflow-hidden rounded-full bg-gradient-to-r from-brand-500 via-fuchsia-500 to-accent-500">
             <span className="sb-shimmer absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
           </div>
+          <Marquee className="mt-5 max-w-md" itemClassName="text-slate-400" />
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-7 text-center text-sm text-slate-500">{footer}</div>}
         </Motion.div>
