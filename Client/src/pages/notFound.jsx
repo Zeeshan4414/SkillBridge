@@ -19,7 +19,7 @@ export default function NotFound() {
         className="relative z-10 flex max-w-lg flex-col items-center text-center"
       >
         <Motion.div variants={fadeUp} className="sb-float">
-          <Logo size={72} animated />
+          <Logo size={92} animated />
         </Motion.div>
         <Motion.p
           variants={fadeUp}

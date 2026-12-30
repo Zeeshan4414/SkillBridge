@@ -51,9 +51,7 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
 
         <div className="relative z-10 flex h-full flex-col justify-between p-12">
           <Motion.div initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
-            <span className="[&_span]:!text-white">
-              <Logo size={42} animated withWordmark />
-            </span>
+            <Logo size={48} animated withWordmark onDark />
           </Motion.div>
 
           <div className="max-w-lg">
@@ -148,7 +146,7 @@ export default function AuthLayout({ direction = -1, title, subtitle, children, 
           className="relative w-full max-w-md"
         >
           <div className="mb-8 lg:hidden">
-            <Logo size={40} animated withWordmark />
+            <Logo size={44} animated withWordmark />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">
             <TextReveal text={title} />

@@ -28,9 +28,9 @@ export default function GlobalLoader() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex flex-col items-center"
           >
-            <Logo size={64} animated />
-            <p className="mt-5 text-lg font-bold tracking-tight text-white">
-              Skill<span className="text-violet-400">Bridge</span>
+            <Logo size={84} animated />
+            <p className="mt-6 text-2xl font-extrabold tracking-tight text-white">
+              Skill<span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">Bridge</span>
             </p>
             <div className="mt-6 h-1 w-44 overflow-hidden rounded-full bg-white/10">
               <Motion.div
