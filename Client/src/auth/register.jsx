@@ -16,7 +16,7 @@ import Button from "../components/ui/button";
 import Input from "../components/ui/input";
 import { fadeUp, staggerContainer, SPRING } from "../lib/motion";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_PATTERN, registerProgress } from "./bridge-progress";
 
 const ACCOUNT_TYPES = [
   {
@@ -98,6 +98,12 @@ const Register = () => {
   return (
     <AuthLayout
       direction={1}
+      headlineBefore="Build your"
+      headlineAccent="bridge."
+      stageSubline={accountType === "mentor" ? "Guide a student from first commit to shipped project." : "Start your first project with a mentor in your corner."}
+      progress={registerProgress(form, success)}
+      farLabel={accountType === "mentor" ? "Your first student" : "Your first project"}
+      success={success}
       title="Create your account"
       subtitle="Join SkillBridge and start building with a mentor by your side."
       footer={<AuthFooterLink text="Already have an account?" to="/login" linkText="Sign in" />}

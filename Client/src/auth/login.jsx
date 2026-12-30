@@ -9,7 +9,7 @@ import Checkbox from "../components/ui/checkbox";
 import Input from "../components/ui/input";
 import { fadeUp, staggerContainer } from "../lib/motion";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_PATTERN, loginProgress } from "./bridge-progress";
 
 const Login = () => {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -61,6 +61,12 @@ const Login = () => {
   return (
     <AuthLayout
       direction={-1}
+      headlineBefore="Learn by"
+      headlineAccent="building."
+      stageSubline="Pick up your project where you left it — your mentor, goals and milestones are waiting on the other side."
+      progress={loginProgress(form, success)}
+      farLabel="Your workspace"
+      success={success}
       title="Welcome back"
       subtitle="Sign in to continue to your SkillBridge workspace."
       footer={<AuthFooterLink text="Don't have an account?" to="/register" linkText="Create account" />}
