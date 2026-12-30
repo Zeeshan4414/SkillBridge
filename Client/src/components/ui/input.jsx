@@ -119,6 +119,9 @@ export default function Input({
   const [uncontrolled, setUncontrolled] = useState("");
   const [selection, setSelection] = useState({ start: 0, end: 0, focused: false });
   const [viewportW, setViewportW] = useState(0);
+  // Only the newest dot pops. Paste/autofill/toggle-remount must not
+  // mass-pop every dot; -1 means "render settled".
+  const [animateIndex, setAnimateIndex] = useState(-1);
   const [offset, setOffset] = useState(0);
   const overlayRef = useRef(null);
   const reduce = useReducedMotion();
@@ -170,6 +173,10 @@ export default function Input({
   };
 
   const handleChange = (e) => {
+    if (isPassword) {
+      const nextLength = e.target.value.length;
+      setAnimateIndex(nextLength > String(currentValue).length ? nextLength - 1 : -1);
+    }
     if (value === undefined) setUncontrolled(e.target.value);
     syncSelection(e, true);
     onChange?.(e);
@@ -228,7 +235,10 @@ export default function Input({
           >
             <div
               className="relative flex items-center"
-              style={{ transform: `translateX(${-offset}px)` }}
+              style={{
+                transform: `translateX(${-offset}px)`,
+                transition: "transform 0.15s ease-out",
+              }}
             >
               {hasSelection && (
                 <span
@@ -248,7 +258,7 @@ export default function Input({
                     style={{ width: DOT_SLOT }}
                   >
                     <Motion.span
-                      initial={reduce ? false : { scale: 0.5, opacity: 0 }}
+                      initial={reduce || i !== animateIndex ? false : { scale: 0.5, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={reduce ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
                       transition={{ type: "spring", stiffness: 520, damping: 30, mass: 0.55 }}
@@ -270,7 +280,7 @@ export default function Input({
         {isPassword && (
           <button
             type="button"
-            onClick={() => setShow((v) => !v)}
+            onClick={() => { setAnimateIndex(-1); setShow((v) => !v); }}
             aria-label={show ? "Hide password" : "Show password"}
             aria-pressed={show}
             className={`absolute right-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 ${show || success ? "text-brand-600 hover:text-brand-700" : "text-slate-500 hover:text-slate-700"}`}
