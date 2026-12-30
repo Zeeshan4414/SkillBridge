@@ -69,3 +69,27 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 } */
+
+/* Aurora ambient background (transform/opacity only) */
+@keyframes sb-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6%, -8%) scale(1.15); }
+  100% { transform: translate(-5%, 6%) scale(0.95); }
+}
+.sb-aurora-orb { animation: sb-drift 16s ease-in-out infinite alternate; will-change: transform; }
+.sb-aurora-orb-slow { animation-duration: 22s; animation-delay: -8s; }
+
+@keyframes sb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.sb-float { animation: sb-float 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-aurora-orb, .sb-float { animation: none; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
