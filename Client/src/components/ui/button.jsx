@@ -1,79 +1,70 @@
-import { useRef, useState } from "react";
-import { motion as Motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion as Motion } from "motion/react";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
 
-// Magnetic primary button: drifts toward the cursor on fine pointers,
-// label parallaxes slightly more. Springs back on leave. Disabled under
-// reduced motion / touch (no hover). Loading state blocks double submit.
+// Premium primary button. One calm, attractive motion language:
+// gradient shifts on hover, button lifts with a deepening shadow,
+// arrow slides forward, a single shine sweeps across on hover only.
+// Press settles back down. No magnetic drift, ripple or looping
+// effects — those read as gimmicky on a full-width submit button.
 export default function Button({
   children,
   loading = false,
   disabled = false,
+  showArrow = true,
   className = "",
-  onClick,
   ...props
 }) {
-  const [ripples, setRipples] = useState([]);
-  const ref = useRef(null);
-  const reduce = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 180, damping: 16, mass: 0.15 });
-  const sy = useSpring(y, { stiffness: 180, damping: 16, mass: 0.15 });
-
-  const onMove = (e) => {
-    if (reduce || !ref.current || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const r = ref.current.getBoundingClientRect();
-    x.set((e.clientX - (r.left + r.width / 2)) * 0.38);
-    y.set((e.clientY - (r.top + r.height / 2)) * 0.55);
-  };
-  const onLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  // Click ripple from the exact press point; removed after it fades.
-  const handleClick = (e) => {
-    if (!reduce && ref.current) {
-      const r = ref.current.getBoundingClientRect();
-      const size = Math.max(r.width, r.height) * 2;
-      const id = Date.now() + Math.random();
-      setRipples((list) => [...list, { id, x: e.clientX - r.left, y: e.clientY - r.top, size }]);
-      setTimeout(() => setRipples((list) => list.filter((rp) => rp.id !== id)), 700);
-    }
-    onClick?.(e);
-  };
-
+  const inactive = disabled || loading;
   return (
     <Motion.button
-      ref={ref}
-      style={{ x: sx, y: sy }}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      onClick={handleClick}
-      whileHover={disabled || loading ? undefined : { scale: 1.035 }}
-      whileTap={disabled || loading ? undefined : { scale: 0.95 }}
-      disabled={disabled || loading}
+      whileHover={inactive ? undefined : { y: -2, scale: 1.01 }}
+      whileTap={inactive ? undefined : { y: 0, scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 400, damping: 26 }}
+      disabled={inactive}
       aria-busy={loading}
-      className={`sb-btn-gradient sb-border-beam group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-600 via-fuchsia-500 to-accent-500 px-6 py-4 text-base font-bold text-white shadow-[0_16px_44px_-10px_rgba(124,58,237,0.75)] transition-[filter,box-shadow] duration-200 hover:brightness-115 hover:shadow-[0_22px_54px_-10px_rgba(217,70,239,0.7)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`sb-btn-premium group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-field bg-gradient-to-r from-brand-700 via-brand-500 to-accent-500 px-6 py-3.5 text-[15px] font-semibold tracking-wide text-white shadow-[0_10px_30px_-10px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.25)] hover:shadow-[0_18px_40px_-12px_rgba(124,58,237,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:saturate-50 ${className}`}
       {...props}
     >
-      {/* shine sweeps by itself on a loop (pause built into keyframes) */}
-      <span aria-hidden="true" className="sb-shine-loop pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent" />
-      {loading && (
-        <span
-          aria-hidden="true"
-          className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
-        />
-      )}
-      {ripples.map((rp) => (
-        <span
-          key={rp.id}
-          aria-hidden="true"
-          className="sb-ripple"
-          style={{ left: rp.x, top: rp.y, width: rp.size, height: rp.size }}
-        />
-      ))}
-      <span className="relative">{children}</span>
+      {/* one shine sweep per hover, not a loop */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -translate-x-[160%] -skew-x-[18deg] bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[420%]"
+      />
+      <AnimatePresence mode="wait" initial={false}>
+        {loading ? (
+          <Motion.span
+            key="loading"
+            initial={{ opacity: 0, y: 8, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.9 }}
+            transition={{ duration: 0.2 }}
+            className="relative inline-flex items-center gap-2.5"
+          >
+            <span
+              aria-hidden="true"
+              className="h-[18px] w-[18px] animate-spin rounded-full border-2 border-white/35 border-t-white"
+            />
+            {children}
+          </Motion.span>
+        ) : (
+          <Motion.span
+            key="idle"
+            initial={{ opacity: 0, y: 8, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="relative inline-flex items-center gap-2"
+          >
+            {children}
+            {showArrow && (
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="h-[18px] w-[18px] stroke-2 transition-transform duration-300 ease-out group-hover:translate-x-1"
+              />
+            )}
+          </Motion.span>
+        )}
+      </AnimatePresence>
     </Motion.button>
   );
 }
